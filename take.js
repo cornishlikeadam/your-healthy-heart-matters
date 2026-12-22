@@ -1,39 +1,42 @@
-// Sheets to take home. Each one works three ways: type in it here, print it, or download the blank PDF (tools/sheets.mjs makes those from this page).
-// The words come from the sources named at the bottom of each sheet. Veola should read these before the site goes live.
-import { RIGHT, BPSRC } from './content.js';
-import { SCENES } from './zone.js';
-const AHA = 'American Heart Association', yt = id => 'https://www.youtube.com/watch?v=' + id, scene = id => SCENES.find(s => s.id === id);
-const line = (label, k) => `<label class="ln"><span>${label}</span><input data-k="${k}" maxlength="160" autocomplete="off"></label>`;
-const box = (label, k, rows = 3) => `<label class="bx"><span>${label}</span><textarea data-k="${k}" rows="${rows}" maxlength="1500"></textarea></label>`;
-const tick = (t, k) => `<li><label><input type="checkbox" data-k="${k}"><span>${t}</span></label></li>`;
-const grid = (heads, rows, k, cls = '') => `<table class="grid ${cls}"><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: rows }, (_, r) => `<tr>${heads.map((h, c) => `<td data-h="${h}"><textarea rows="1" data-k="${k}${r}-${c}" aria-label="${h}, line ${r + 1}" maxlength="120"></textarea></td>`).join('')}</tr>`).join('')}</tbody></table>`;
-const list = (items, cls = '') => `<ul class="${cls}">${items.map(t => `<li>${t}</li>`).join('')}</ul>`;
-const week = (n, name, vid, title, talk, todo, home) => `<section class="wk"><b class="big">${n}</b><div><h3>${name}</h3><p><b>Watch.</b> <a href="/watch?look=${vid}">${title}</a></p><p><b>Talk.</b> ${talk}</p><p><b>Do it together.</b> ${todo}</p><p><b>Take home.</b> ${home}</p></div></section>`;
-
-export const SHEETS = [
-  { id: 'fridge', name: 'For the fridge', what: 'Signs of a stroke and a heart attack, and who to call.', src: [[AHA, 'https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack'], ['CDC', 'https://www.cdc.gov/stroke/signs-symptoms/index.html'], [AHA + ', Hands-Only CPR', scene('collapse').src[1]]], html: `
-<p class="shout">Call 911 for any of these. Don’t wait to see if it passes.</p>
-<div class="three"><section><h3>Stroke</h3><dl class="fast">${[['B', 'Balance is suddenly off'], ['E', 'Eyes suddenly can’t see right'], ['F', 'Face droops on one side'], ['A', 'Arm is weak or drifts down'], ['S', 'Speech is slurred or strange'], ['T', 'Time to call 911']].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p>Write down when it started. Call even if it goes away.</p></section>
-<section><h3>Heart attack</h3>${list(['Pressure, squeezing or pain in the chest', 'Pain in the arm, back, neck, jaw or stomach', 'Short of breath', 'Cold sweat, upset stomach or lightheaded'])}<p>Women may feel sick, tired or short of breath with little chest pain.</p><p><b>Don’t drive yourself.</b></p></section>
-<section><h3>Collapsed</h3><p>Not responding, and not breathing or only gasping.</p>${list(['Call 911. Put the phone on speaker.', 'Send someone for an AED.', 'Push hard and fast in the center of the chest.', 'Don’t stop until help takes over.'])}<p>For teens and adults. Babies, children and people who nearly drowned need breaths too.</p></section></div>
-<div class="two">${line('We are at (address)', 'a')}${line('Who lives here', 'b')}${line('Our medicines are kept', 'c')}${line('Doctor and phone', 'd')}${line('Pharmacy and phone', 'e')}${line('After 911, call', 'f')}</div>` },
-  { id: 'pressure', name: 'Two weeks of pressure', what: 'A blood pressure log your doctor can read at a glance.', src: [[AHA, 'https://www.heart.org/en/news/2020/05/22/how-to-accurately-measure-blood-pressure-at-home'], [AHA + ', the numbers', BPSRC]], fill: 'Use the readings I saved', html: `
-<div class="twothird"><div>${grid(['Day', 'Morning', 'Evening', 'Anything different?'], 14, 'p')}</div><div><h3>Take it right</h3><ol>${RIGHT.map(t => `<li>${t}</li>`).join('')}</ol><h3>If it’s over 180 on top, or over 120 on the bottom</h3><p>${scene('pressure').steps.slice(0, 3).join(' ')}</p></div></div>` },
-  { id: 'meds', name: 'My medicines', what: 'One list for every doctor, pharmacist and ambulance.', src: [[AHA, 'https://www.heart.org/en/health-topics/consumer-healthcare/medication-information']], html: `
-<div class="two">${line('My name', 'n')}${line('Allergies', 'al')}</div>${grid(['Medicine and dose', 'What it’s for', 'When I take it', 'Who prescribed it'], 10, 'm', 'tall')}<div class="two">${line('Pharmacy and phone', 'ph')}${line('Last updated', 'up')}</div>
-<p>Put your vitamins and anything you buy without a prescription on here too. Don’t stop or change a medicine without the person who prescribed it.</p>` },
-  { id: 'visit', name: 'My next visit', what: 'Your questions, your readings and your video notes on one page.', src: [], fill: 'Fill in what I saved on this site', html: `
-<div class="two">${line('Who I’m seeing', 'w')}${line('Day and time', 'd')}</div><div class="two">${box('What I want to ask', 'q', 6)}${box('My last few readings', 'r', 6)}</div>${box('What’s changed since last time', 'c', 3)}${box('Notes from what I watched', 'v', 3)}<div class="two">${box('What we decided', 'x', 4)}${box('Who to call with questions, and when to come back', 'y', 4)}</div>` },
-  { id: 'safehome', name: 'A safer house', what: 'Room by room, after a stroke or a fall.', src: [[AHA + ', Making Your Home Safe', yt('XS357HiGea4')], [AHA + ', warning signs', 'https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack']], html: `
-<p>Ask your care team for a home safety check. A social worker can set one up. You can start on these today.</p>
-<div class="two"><section><h3>Every room</h3><ul class="ticks">${['Clear a path to the kitchen, bedroom and bathroom', 'Move phone and electric cords out of the way', 'Take up throw rugs', 'Tape down bigger rugs with double-sided tape', 'Make room between the furniture', 'Keep what you use most at waist height', 'Put a bell on the pet’s collar'].map((t, i) => tick(t, 'e' + i)).join('')}</ul></section><section><h3>Bathroom and bed</h3><ul class="ticks">${['Grab bars or handrails on the walls', 'A shower chair, so you can sit', 'Night lights in the bedroom, bathroom and hall', 'Light switches you can reach'].map((t, i) => tick(t, 'b' + i)).join('')}</ul><h3>On your feet</h3><ul class="ticks">${['Flat, comfortable shoes with soles that grip', 'No loose slippers, and no walking in socks', 'Hold the handrail or your cane, not the furniture', 'A grabber for things up high'].map((t, i) => tick(t, 'f' + i)).join('')}</ul></section></div>
-<p><b>Stop right away</b> if you’re short of breath, sweating a lot or dizzy. If you also have chest pain, a cold sweat or any sign of a stroke, or you’re not sure, call 911.</p>${line('Who can help me with this', 'h')}` },
-  { id: 'sundays', name: 'Four Sundays', what: 'A guide for your church, your family or your block. Half an hour, once a week.', src: [], html: `
-${week(1, 'Know the signs', 'C8EO3SM0Y_w', 'B.E. F.A.S.T. to spot a stroke', 'Has anyone here been there when it happened? What did you notice first?', 'Say the signs out loud, one person per letter. Then everybody practices the call: address first, phone on speaker.', 'The fridge sheet.')}
-${week(2, 'Know your number', 'rXTQAHwOdtU', 'Monitoring blood pressure at home', 'What gets in the way of checking it?', 'Bring your own cuffs. Sit five minutes without talking, feet flat. Then take it. Nobody has to say their number.', 'Two weeks of pressure.')}
-${week(3, 'Find the salt', 'zJY3KEF-_MU', 'How much salt is too much?', 'Which dish would you never give up? What’s one thing you could change in it?', 'Everyone brings a can or a box. Read the sodium on each label and line them up, lowest to highest.', 'One family recipe, written by hand.')}
-${week(4, 'Look after each other', '50XovM9ouQI', 'Taking care of the caregiver', 'What did someone do that made a hard day easier?', 'Pair up. Trade phone numbers and pick a day to check on each other.', 'The name of your person.')}
-<p>Each video is from the American Heart Association and plays on this site.</p><p><b>If you’re leading:</b> you don’t need to know the answers. Send medical questions to a doctor. If anyone has chest pain, trouble breathing or signs of a stroke, stop and call 911. Want Veola there? Call 314-774-2636.</p>` },
-];
-export const takeBody = (art, picked) => `<section class="take"><div class="takeside">${art}<p class="lede">Print one, or type in it first. What you type stays on this device.</p><ul class="picks">${SHEETS.map(s => `<li><a href="/take?sheet=${s.id}#${s.id}" data-sheet="${s.id}"${s.id === picked ? ' aria-current="true"' : ''}><b>${s.name}</b><span>${s.what}</span></a></li>`).join('')}</ul></div>
-<div class="sheets">${SHEETS.map(s => `<article class="sheet" id="${s.id}"${s.id === picked ? '' : ' hidden'}><header><h2>${s.name}</h2><p class="brand">Your Healthy Heart Matters</p></header>${s.html}<footer class="foot">${s.src.length ? `From ${s.src.map(([n, u]) => `<a href="${u}">${n}</a>`).join(', ')}. ` : ''}This sheet teaches. It doesn’t replace your doctor.</footer><div class="acts takeacts"><button type="button" class="go" data-print hidden>Print this sheet</button><a class="more" href="/take/${s.id}.pdf" download="${s.name.replace(/[^\w ]/g, '')}.pdf">Download it blank</a>${s.fill ? `<button type="button" class="more" data-fill hidden>${s.fill}</button>` : ''}<button type="button" class="more" data-clear hidden>Erase what I typed</button></div></article>`).join('')}<p class="takesaid" role="status"></p></div></section>`;
+/* Take home. What's typed is kept on this device. Rules draw themselves across the page when a sheet comes out. */
+import { calm, store } from './fluid.js';
+import { NOTES, mins } from './pad.js';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], said = $('.takesaid'), KEY = 'heart-take-';
+const inputs = a => $$('[data-k]', a), val = (n, v) => { if (n.type === 'checkbox') { if (v !== undefined) n.checked = !!v; return n.checked; } if (v !== undefined) n.value = v; return n.value; };
+const keep = a => store.set(KEY + a.id, Object.fromEntries(inputs(a).map(n => [n.dataset.k, val(n)]).filter(x => x[1])));
+const grow = t => { if (t.tagName === 'TEXTAREA') { t.style.height = ''; t.style.height = Math.max(t.offsetHeight, t.scrollHeight + 4) + 'px'; } };
+const sheets = $$('.sheet'); let full = 0;
+for (const a of sheets) {
+  const had = store.get(KEY + a.id, {}); inputs(a).forEach(n => { if (n.dataset.k in had) val(n, had[n.dataset.k]); }); a.addEventListener('input', e => { grow(e.target); keep(a); }); $$('.takeacts [hidden]', a).forEach(b => { b.hidden = false; });
+  $('[data-print]', a).onclick = () => print();
+  $('[data-clear]', a).onclick = () => { if (!confirm('Erase everything you typed on this sheet?')) return; inputs(a).forEach(n => { val(n, n.type === 'checkbox' ? false : ''); n.style.height = ''; }); store.del(KEY + a.id); said.textContent = 'Erased.'; };
+  const f = $('[data-fill]', a); if (f) f.onclick = () => { const n = (a.id === 'visit' ? visit : pressure)(a); inputs(a).forEach(grow); keep(a); said.textContent = n ? `Filled in from this device. Change anything you like.${full ? ` There was no room for ${full} more, so print this one, erase it and fill again.` : ''}` : 'Nothing is saved on this device yet. Save a reading, a question or a video note first.'; };
+}
+const date = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), put = (a, k, lines) => { const n = $(`[data-k="${k}"]`, a), old = n.value.split('\n').filter(Boolean), fresh = lines.filter(l => l && !old.includes(l)); n.value = [...old, ...fresh].join('\n').slice(0, 1500); return lines.filter(Boolean).length; };
+function visit(a) {
+  const bp = store.get('heart-bp', []).slice(-5).map(r => `${date(r.t)}: ${r.s}/${r.d}`), lb = store.get('heart-weight', []).slice(-2).map(w => `${date(w.d)}: ${w.lb} pounds`), asks = String(store.get('heart-book-6-2', '')).split('\n'), [stood, ask, next] = store.get('heart-visit', []);
+  const notes = store.get(NOTES, []).map(n => `${n.title}${n.t ? ', ' + mins(n.t) : ''}: ${n.text}`);
+  return put(a, 'q', [...asks, ask]) + put(a, 'r', [...bp, ...lb]) + put(a, 'v', [...notes, stood, next]);
+}
+// A row belongs to its day. Saved readings go in the row with that day, or the first empty one, and nothing already written moves to another day.
+function pressure(a) {
+  const days = new Map(), lines = s => s.split('\n').map(x => x.trim()).filter(Boolean); for (const r of store.get('heart-bp', [])) { const d = new Date(r.t), k = d.toDateString(); if (!days.has(k)) days.set(k, [date(r.t), [], []]); days.get(k)[d.getHours() < 12 ? 1 : 2].push(`${r.s}/${r.d}`); }
+  const cells = Array.from({ length: 14 }, (_, i) => [0, 1, 2, 3].map(c => $(`[data-k="p${i}-${c}"]`, a))), all = [...days.values()], last = all.slice(-14); let rows = cells.map(r => r.map(n => n.value)); full = 0;
+  const saved = r => !r[3].trim() && all.some(d => d[0] === r[0].trim() && [1, 2].every(c => lines(r[c]).every(x => d[c].includes(x)))) && !last.some(d => d[0] === r[0].trim()); // an older day we still have, with no note on it
+  for (const d of last) {
+    let row = rows.find(r => r[0].trim() === d[0]) || rows.find(r => r.every(v => !v.trim()));
+    if (!row) { const i = rows.findIndex(saved); if (i < 0) { full++; continue; } rows.splice(i, 1); rows.push(row = ['', '', '', '']); }
+    row[0] = d[0]; for (const c of [1, 2]) { const has = lines(row[c]), many = (l, x) => l.filter(y => y === x).length; for (const x of new Set(d[c])) for (let k = many(d[c], x) - many(has, x); k > 0; k--) has.push(x); row[c] = has.join('\n'); }
+  }
+  cells.forEach((r, i) => r.forEach((n, c) => { n.value = rows[i][c]; })); return last.length;
+}
+const links = $$('[data-sheet]'), art = $('.mailart');
+function show(id, tap) {
+  const a = sheets.find(s => s.id === id); if (!a) return; sheets.forEach(s => { s.hidden = s !== a; }); links.forEach(l => l.dataset.sheet === id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')); inputs(a).forEach(grow); said.textContent = '';
+  if (tap) { history.replaceState(null, '', (window.__PREVIEW_ROOT || '') + '/take/?sheet=' + id); if (matchMedia('(max-width:820px)').matches) a.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }
+  if (calm.matches) return; [...a.children].forEach((n, i) => n.animate([{ transform: `translateY(${40 + i * 14}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: i * 50, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'backwards' }));
+  $$('.ln input,.bx textarea,.grid tr', a).slice(0, 40).forEach((n, i) => n.animate([{ backgroundSize: '0 2px' }, { backgroundSize: '100% 2px' }], { duration: 700, delay: 200 + i * 45, easing: 'cubic-bezier(.4,0,.1,1)', fill: 'backwards' }));
+  if (art) { $('.letter', art).animate([{ transform: 'none' }, { transform: 'translate(-96px,-34px) rotate(-14deg)', offset: .45 }, { transform: 'translate(-96px,-34px) rotate(-10deg)', offset: .75 }, { transform: 'none' }], { duration: 1900, easing: 'cubic-bezier(.3,.9,.3,1)' }); $('.flag', art).animate([{ transform: 'rotate(90deg)' }, { transform: 'rotate(-8deg)', offset: .6 }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3,1.3,.4,1)' }); }
+}
+links.forEach(l => { l.onclick = e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); show(l.dataset.sheet, true); }; });
+const from = () => location.hash.slice(1); show(sheets.some(s => s.id === from()) ? from() : sheets.find(s => !s.hidden).id); addEventListener('hashchange', () => show(from()));

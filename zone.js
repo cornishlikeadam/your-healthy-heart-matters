@@ -1,66 +1,89 @@
-// The Emergency Zone: what to do, a moving picture of it, and official videos on a movable pad.
-import { poster } from './public/type.js';
-import { studioHead, company, takeaway } from './studio.js';
-import { ties } from './connect.js';
-// Steps come from the sources named on each one. Check them again when the guidance changes.
-const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const AHA = 'American Heart Association', ARC = 'American Red Cross';
-export const VIDEOS = [ // [YouTube id, title, who made it, topic]
-  ['aBsEHBmAIVo', 'Making a meal after a stroke', AHA, 'After a stroke'],
-  ['G4-f2Jqp5jo', 'Doing laundry after a stroke', AHA, 'After a stroke'],
-  ['XS357HiGea4', 'Making your home safe', AHA, 'After a stroke'], ['iCTpnGckX_I', 'Getting washed and dressed', AHA, 'After a stroke'], ['2YVKkBU6gUI', 'Planning your week', AHA, 'After a stroke'], ['ik6uCpbkKDo', 'When words are hard to find', AHA, 'After a stroke'], ['fq2RjVyJ2T8', 'The first 90 days', AHA, 'After a stroke'],
-  ['50XovM9ouQI', 'Taking care of the caregiver', AHA, 'Caring for someone'], ['x9zFzOXatYA', 'Checking on a family caregiver', AHA, 'Caring for someone'],
-  ['gdlVJOkmJd4', 'Cooking together · Three recipes', 'NHLBI · The Heart Truth', 'Food'], ['0Hku9svJUcY', 'Huli huli chicken', 'NHLBI', 'Food'], ['BmPuIaXEMkY', 'Turkey and beef meatballs', 'NHLBI', 'Food'], ['CIOTMZdq9To', 'Groceries on a budget', AHA, 'Food'], ['Onyc0tTogsw', 'Easy recipe swaps', AHA, 'Food'], ['zJY3KEF-_MU', 'How much salt is too much?', AHA, 'Food'],
-  ['5tx_8LHgxVw', 'Hands-Only CPR in one minute', AHA, 'CPR'], ['M7I3mJTy4RI', 'CPR with an AED, on a man', AHA, 'CPR'], ['6Ko76ANM-z8', 'CPR with an AED, on a woman', AHA, 'CPR'], ['in8j2Q2z3HE', 'How to use an AED on an adult', ARC, 'CPR'], ['psx-QcxL1A8', 'Heart attack or cardiac arrest?', AHA, 'Warning signs'],
-  ['Es-Cr9uRXgQ', 'Heart attack warning signs', AHA, 'Warning signs'], ['_IKsovN8Pic', 'Common symptoms of heart attack in women', 'NHLBI', 'Warning signs'], ['v4DdWuoVCgg', 'Why you call 911 instead of driving', AHA, 'Warning signs'], ['XQJGjSko5V4', 'When to call 911', AHA, 'Warning signs'],
-  ['C8EO3SM0Y_w', 'B.E. F.A.S.T. to spot a stroke', AHA, 'Stroke'], ['A4ya8CBM51k', 'A doctor explains the stroke signs', AHA, 'Stroke'],
-  ['8R3RWC-xx1I', 'An adult is choking', ARC, 'Choking'], ['9pTnepZd5as', 'If a choking adult passes out', ARC, 'Choking'],
-  ['rXTQAHwOdtU', 'Monitoring blood pressure at home', AHA, 'Blood pressure'], ['jyzjgIXTKzE', 'Taking blood pressure medicines as directed', 'CDC', 'Blood pressure'], ['XbLmIoyDJuE', 'Treating high blood pressure', 'CDC', 'Blood pressure'],
-  ['52eMwhf8UfI', 'Heart failure warning signs and symptoms', AHA, 'Heart failure'], ['KLRk8QAQ524', 'The stages of heart failure', AHA, 'Heart failure'], ['HNpKUaKqu3A', 'What AFib is', AHA, 'Heart rhythm'], ['VPxGDESq_fk', 'Diabetes and your heart', AHA, 'Diabetes'],
-  ['BkC9jg3ji6I', 'Wakisha’s story: a heart attack at 31', 'NHLBI', 'People’s stories'], ['jP9of5XJdBs', 'Kathryn’s story: cardiac rehab', AHA, 'People’s stories'],
-  ['UaolDzxn-vE', 'What is cholesterol?', AHA, 'Cholesterol'], ['sa2RUE21tHc', 'Your cholesterol questions answered', AHA, 'Cholesterol'],
-  ['SMsTLXiyQWc', 'Life’s Essential 8', AHA, 'Everyday habits'], ['q88PrTp2kH0', 'A chair workout, 31 minutes', AHA, 'Everyday habits'], ['n6uIOj5SMtQ', 'How community helps fight heart disease in women', 'NHLBI', 'Everyday habits'],
-  ['utAEZj_LzEA', 'Breathe with a doctor', AHA, 'Rest and stress'], ['BszhjnHOX_E', 'Sleep, the basics', AHA, 'Rest and stress'], ['qk3Gvs6isfM', 'Quitting smoking or vaping', AHA, 'Rest and stress'],
-].map(([id, title, by, topic]) => ({ id, title, by, topic }));
-const PIC = { '52eMwhf8UfI': 'mq2' }; // YouTube's own cover for this one is solid red, so it uses a frame from the video
-const pic = id => `https://i.ytimg.com/vi/${id}/${PIC[id] || 'mqdefault'}.jpg`;
+/* The Emergency Zone. Pick what's happening: the picture, steps, tool and videos all change together. */
+import { calm, el, store } from './fluid.js';
+import { makePad, NOTES, mins } from './pad.js';
+import { company } from './company.js';
+const root = document.querySelector('#zone');
+if (root) {
+  const $ = (s, r = root) => r.querySelector(s), $$ = (s, r = root) => [...r.querySelectorAll(s)];
+  const said = $('.zsaid'), sets = JSON.parse($('#zscenes').textContent);
+  const vids = Object.fromEntries($$('[data-v]').map(a => [a.dataset.v, { id: a.dataset.v, title: $('b', a).textContent, by: a.dataset.by, pic: a.dataset.pic }]));
+  const say = t => { said.textContent = t; }; let scene = '', stop = () => {};
+  root.classList.add('on');
+  const pad = makePad(root, vids, JSON.parse($('#zties').textContent), say), { pieces, add, drop } = pad, MAX = pad.MAX;
 
-export const SCENES = [
-  { id: 'collapse', name: 'Someone collapsed', lead: 'They’re not responding, and not breathing or only gasping.', steps: ['Call 911 and put the phone on speaker.', 'Send someone for an AED.', 'Put both hands in the center of the chest. Push hard and fast.', 'Don’t stop until help takes over.'], note: 'Hands-Only CPR is for teens and adults who suddenly collapse. Babies, children and people who nearly drowned need breaths too.', src: [AHA, 'https://cpr.heart.org/en/cpr-courses-and-kits/hands-only-cpr'], tool: 'beat', vids: ['5tx_8LHgxVw', 'M7I3mJTy4RI', '6Ko76ANM-z8', 'in8j2Q2z3HE', 'psx-QcxL1A8'] },
-  { id: 'chest', name: 'Chest pain', lead: 'It can also be the arm, back, neck, jaw or stomach. Women may feel sick, tired or short of breath with little chest pain.', steps: ['Call 911, even if you’re not sure.', 'Don’t drive yourself. Care starts when the ambulance arrives.', 'Sit down and rest while you wait.', 'If the person passes out and isn’t breathing, start CPR.'], note: 'Cold sweat, nausea and feeling lightheaded are warning signs too.', src: [AHA, 'https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack'], tool: 'time', vids: ['Es-Cr9uRXgQ', '_IKsovN8Pic', 'v4DdWuoVCgg', 'psx-QcxL1A8', 'XQJGjSko5V4'] },
-  { id: 'stroke', name: 'Signs of a stroke', lead: 'Balance is off. Eyes change. Face droops. Arm drifts down. Speech is slurred. Time to call.', steps: ['Call 911 if you see even one sign, and even if it goes away.', 'Write down when it started. Doctors need that time.', 'Don’t drive to the hospital. Wait for the ambulance.', 'Stay with them.'], note: 'Some stroke treatments only work in the first few hours.', src: ['CDC', 'https://www.cdc.gov/stroke/signs-symptoms/index.html'], tool: 'time', vids: ['C8EO3SM0Y_w', 'A4ya8CBM51k', 'XQJGjSko5V4', '52eMwhf8UfI'] },
-  { id: 'choking', name: 'Someone is choking', lead: 'They can’t speak, cough or breathe.', steps: ['Have someone call 911.', 'Bend them forward. Give 5 firm back blows.', 'Then 5 quick thrusts, in and up, above the belly button.', 'Keep switching, 5 and 5. If they pass out, start CPR.'], note: 'If they can cough or talk, let them keep coughing. If someone is pregnant, thrust on the chest instead. Babies need different steps.', src: [AHA, 'https://www.heart.org/en/news/2026/01/20/cpr-and-knowing-how-to-help-someone-choking-could-prevent-a-heart-crisis'], tool: 'five', vids: ['8R3RWC-xx1I', '9pTnepZd5as', '5tx_8LHgxVw', 'XQJGjSko5V4'] },
-  { id: 'pressure', name: 'Pressure over 180/120', lead: 'Your cuff reads higher than 180 on top, or higher than 120 on the bottom.', steps: ['Sit still for at least one minute, then take it again.', 'Still that high, with chest pain, trouble breathing, back pain, numbness, weakness, or trouble seeing or speaking? Call 911.', 'Still that high, but you feel fine? Call your doctor now.', 'Don’t take extra medicine unless your doctor tells you to.'], note: '', src: [AHA, 'https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings'], tool: 'minute', vids: ['rXTQAHwOdtU', 'XQJGjSko5V4', 'jyzjgIXTKzE', 'C8EO3SM0Y_w'] },
-];
+  $('[data-z=play]').onclick = () => { if (!pieces.size) return say('Pick a video below first.'); pieces.forEach(p => pad.play(p)); say(`Playing ${pieces.size}, all quiet. Tap Sound on the one you want to hear.`); };
+  $('[data-z=stop]').onclick = () => { pieces.forEach(pad.stop); say('All stopped.'); };
+  $$('[data-arrange]').forEach(b => { b.onclick = () => { if (pieces.size) pad.arrange(b.dataset.arrange); }; });
+  const full = $('[data-z=full]'), area = $('#pad'); if (!area.requestFullscreen) full.hidden = true; full.onclick = () => area.requestFullscreen().catch(() => say('This browser won’t fill the screen.'));
+  $('.ztray').onclick = e => { const a = e.target.closest('[data-v]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); const p = pieces.get(a.dataset.v); if (p) { drop(p); pad.lay(); return say(p.v.title + ' is off the pad.'); } if (pieces.size >= MAX) return say('Six is the most the pad holds. Take one away first.'); add(a.dataset.v); pad.lay(); say(vids[a.dataset.v].title + ' is on the pad.'); };
+  const search = $('#videoSearch');
+  let category = 'All';
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const item of $$('.ztray li')) {
+      const label = item.dataset.topic + ' ' + item.textContent;
+      item.hidden = (category !== 'All' && item.dataset.topic !== category) || !label.toLowerCase().includes(query);
+      if (!item.hidden) count++;
+    }
+    $('#matches').textContent = count ? count + ' found. Tap a video to add or remove it.' : 'No matches. Try All or a shorter word.';
+    $('.ztray').scrollLeft = 0;
+  }
+  for (const button of $$('[data-vt]')) button.onclick = () => {
+    category = button.dataset.vt;
+    $$('[data-vt]').forEach(b => b.setAttribute('aria-pressed', b === button));
+    filter();
+  };
+  search.oninput = filter;
+  filter();
 
-// The moving pictures. Line drawings, coloured by CSS, so they sit in either site's palette.
-const svg = (id, label, body) => `<svg class="mg mg-${id}" viewBox="0 0 400 400" role="img" aria-label="${label}">${body}</svg>`;
-const ART = {
-  collapse: svg('collapse', 'Straight arms pushing down on the center of a chest', '<g class="rings"><circle cx="196" cy="300" r="40"/><circle cx="196" cy="300" r="40"/><circle cx="196" cy="300" r="40"/></g><path class="floor" d="M20 372H380"/><g class="b"><circle cx="66" cy="318" r="34" class="fill"/><path class="limb" d="M126 336H262"/><path class="limb thin" d="M262 336L372 346"/></g><g class="press"><circle cx="236" cy="66" r="34" class="fill a"/><path class="limb a" d="M290 214C296 160 272 128 232 124"/><path class="limb a thin" d="M290 214L352 268L300 354"/><path class="arm" d="M226 128L196 286"/><path class="arm" d="M248 134L200 290"/><path class="palm" d="M172 300H222"/></g>'),
-  chest: svg('chest', 'A person with the chest, arm, jaw and stomach lighting up in turn', '<circle cx="200" cy="76" r="54" class="fill"/><path class="fill" d="M200 144C122 144 74 168 66 236L50 384H350L334 236C326 168 278 144 200 144Z"/><path class="seam" d="M118 250V384M282 250V384"/><g class="spots"><circle cx="184" cy="226" r="30"/><circle cx="84" cy="286" r="18"/><circle cx="224" cy="112" r="14"/><circle cx="200" cy="332" r="22"/></g><path class="trace" pathLength="1" d="M128 226H160L172 226L186 186L204 266L218 210L228 226H274"/>'),
-  stroke: svg('stroke', 'A face where one side droops, and one of two raised arms drifts down', '<path class="fill" d="M200 262C150 262 128 286 124 330V384H276V330C272 286 250 262 200 262Z"/><circle cx="200" cy="132" r="108" class="fill"/><path class="arm" d="M142 322H26"/><path class="arm drift" d="M258 322H374"/><g class="face"><circle cx="160" cy="118" r="11"/><g class="slip"><circle cx="242" cy="118" r="11"/><path class="lid" d="M222 104H262"/></g><path d="M154 180Q200 184 246 180"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="M154 180Q200 184 246 180;M154 180Q200 184 246 180;M154 176Q208 172 254 206;M154 176Q208 172 254 206;M154 180Q200 184 246 180" keyTimes="0;.2;.35;.85;1"/></path></g>'),
-  choking: svg('choking', 'A helper gives five back blows, then five thrusts', '<path class="floor" d="M40 378H360"/><g class="b"><circle cx="106" cy="126" r="32" class="fill"/><path class="limb" d="M128 176L186 240"/><path class="limb thin" d="M186 244L176 366"/></g><circle cx="286" cy="70" r="34" class="fill a"/><path class="limb a" d="M282 132L272 246"/><path class="limb a thin" d="M272 250L292 366"/><path class="arm blow" d="M272 138L172 176"/><path class="arm thrust" d="M270 150Q206 262 148 214"/><g class="hit"><path d="M150 134L142 112M172 128L176 104M190 142L208 128"/></g>'),
-  pressure: svg('pressure', 'A blood pressure gauge with the needle past 180', '<circle cx="200" cy="180" r="140" class="fill"/><circle class="ring" cx="200" cy="180" r="140" pathLength="1"/><path class="ticks" d="M101 279L117 263M70 180H92M101 81L117 97M200 50V72M299 81L283 97M330 180H308M299 279L283 263"/><path class="hot" d="M292 88A130 130 0 0 1 292 272"/><g class="needle"><path d="M200 180V82"/></g><circle cx="200" cy="180" r="15" class="hub"/><path class="tube" d="M200 320C200 372 250 344 280 356C316 372 340 350 380 358"/>'),
-};
-const TOOL = {
-  beat: '<h3>Keep the beat</h3><button type="button" class="go" data-tool="beat">Start the beat</button><p class="count" aria-hidden="true">110</p><p>110 pushes a minute. The Heart Association says 100 to 120.</p>',
-  time: '<h3>Mark the time it started</h3><button type="button" class="go" data-tool="time">It started now</button><p class="count" role="status">--:--</p><p>Give this time to the 911 crew. It stays on this device.</p>',
-  five: '<h3>Count with me</h3><button type="button" class="go" data-tool="five">Start counting</button><p class="count" role="status">5 + 5</p><p>Five back blows, five thrusts, and switch.</p>',
-  minute: '<h3>Rest one minute</h3><button type="button" class="go" data-tool="minute">Start the minute</button><p class="count" role="timer">1:00</p><p>No talking, feet flat, arm resting. Then take it again.</p>',
-};
-export const zone = (extra = [], watch = false) => { const all = [...VIDEOS, ...extra]; return `<section class="zone" id="zone">${watch ? studioHead : `<div class="zhead">${poster([['The Emergency', 66], ['Zone', 146]], 'h1', 'hush')}<p>Find the right thing to do in a time of need. Learn it now, while it’s quiet.</p><p class="now"><a class="go" href="tel:911">Call 911</a><span>Happening right now? Call first.</span></p></div>
-<div class="zpick" role="group" aria-label="What’s happening?">${SCENES.map((s, i) => `<button type="button" data-scene="${s.id}" aria-pressed="${!i}">${s.name}</button>`).join('')}</div>
-${SCENES.map(s => `<article class="scene" id="zone-${s.id}" data-tool="${s.tool}"><div class="pic">${ART[s.id]}</div><div class="do"><h2>${s.name}</h2><p>${s.lead}</p><ol>${s.steps.map(t => `<li>${t}</li>`).join('')}</ol>${s.note ? `<p class="fine">${s.note}</p>` : ''}<p class="fine"><button type="button" class="aloud" hidden>Read it to me</button> <a href="${s.src[1]}">Steps from ${s.src[0]}</a></p></div><div class="tool">${TOOL[s.tool]}</div></article>`).join('')}
-`}
-<div class="padhead"><h2>The video pad</h2><p>${watch ? '<span class="byhand">Drag one video onto another and they trade places. </span>Tap a title to make it the big one. Look closer shows what a video connects to.' : '<span class="byhand">Drag the titles to move videos. Drop one on another and they trade places. </span><span class="bytap">Tap a title to make it the big one. </span>Tap Sound on the one you want to hear.'}</p><div class="bar"><button type="button" data-z="play">Play them all</button><button type="button" data-z="stop">Stop them all</button><button type="button" data-z="full">Fill the screen</button></div></div>
-<div class="arrange chips" role="group" aria-label="Arrange the videos"><button type="button" data-arrange="big" aria-pressed="true">One big</button><button type="button" data-arrange="even" aria-pressed="false">All even</button><button type="button" data-arrange="ring" aria-pressed="false">Around the heart</button></div>
-<div class="pad" id="pad"></div><p class="zsaid" role="status"></p>
-<div class="bar padtools"><button data-pad="save">Save on this device</button><button data-pad="load">Open saved</button><button data-pad="share">Copy video link</button><button data-pad="clear">Clear pad</button>${watch ? '' : '<a href="/watch">Watch with somebody</a>'}</div>
-<input id="padLink" aria-label="Copy this link" hidden readonly>
-${watch ? company : ''}
-<h2 class="trayhead">Pick your videos</h2>
-<div class="chips" role="group" aria-label="Video topic">${['All', ...new Set(all.map(v => v.topic))].map((t, i) => `<button type="button" data-vt="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
-<label class="videoSearch">Find a video<input type="search" id="videoSearch" placeholder="Try cooking, stroke or CPR"></label><p id="matches" role="status"></p>
-<ul class="ztray">${all.map(v => `<li data-topic="${v.topic}"><a href="https://www.youtube.com/watch?v=${v.id}" data-v="${v.id}" data-by="${e(v.by)}" data-pic="${pic(v.id)}"><img src="${pic(v.id)}" alt="" width="320" height="180" loading="lazy"><b>${e(v.title)}</b><span>${e(v.by)}</span></a></li>`).join('')}</ul>
-<p class="fine">This page teaches. It doesn’t replace 911, your doctor or a hands-on class. <a href="https://www.redcross.org/take-a-class">Find a CPR class near you</a></p>
-<script type="application/json" id="zties">${JSON.stringify(ties(all)).replace(/</g, '\\u003c')}</script><script type="application/json" id="zscenes">${JSON.stringify(Object.fromEntries(SCENES.map(s => [s.id, s.vids])))}</script></section>${watch ? takeaway : ''}`; };
+  /* keeping a list, and sending it to somebody */
+  const key = 'heart-watch-v1', valid = ids => [...new Set(ids)].filter(id => Object.hasOwn(vids, id)).slice(0, MAX), params = new URLSearchParams(location.search);
+  const choice = $$('[data-set]'), light = () => { const mix = l => [...l].sort().join(), now = mix(pad.list()), same = b => mix(b.dataset.list.split(',')) === now; choice.forEach(b => b.setAttribute('aria-pressed', same(b))); $$('[data-guide]').forEach(g => { g.hidden = !choice.some(b => b.dataset.set === g.dataset.guide && same(b)); }); $('#padLink').hidden = true; };
+  pad.on('list', light);
+  const replace = ids => { pad.set(ids); say(ids.length === 1 ? 'One video on the pad.' : ids.length + ' videos on the pad.'); };
+  $('[data-pad=clear]').onclick = () => { pad.set([]); say('Choose a video below to begin.'); };
+  $('[data-pad=save]').onclick = () => {
+    if (!pieces.size) return say('Choose a video first.');
+    try { localStorage.setItem(key, pad.list().join(',')); say('Saved on this device. Use Open saved to see the list again.'); } catch { say('This browser blocked saving. Copy the video link instead.'); }
+  };
+  $('[data-pad=load]').onclick = () => { let saved = []; try { saved = valid((localStorage.getItem(key) || '').split(',')); } catch { return say('This browser blocked access to saved videos.'); } if (!saved.length) return say('No videos saved here yet.'); replace(saved); };
+  $('[data-pad=share]').onclick = async () => {
+    if (!pieces.size) return say('Choose a video first.');
+    const link = new URL('/watch', location.origin); link.searchParams.set('videos', pad.list().join(','));
+    try { await navigator.clipboard.writeText(link.href); say('Video link copied. Your notes stay private.'); } catch { const f = $('#padLink'); f.hidden = false; f.value = link.href; f.select(); say('Copy the selected link.'); }
+  };
+  if (choice.length) {
+    for (const b of choice) b.onclick = () => { replace(b.dataset.list.split(',')); history.replaceState(null, '', '?set=' + b.dataset.set); };
+    const shared = valid((params.get('videos') || '').split(',')); replace(shared.length ? shared : (choice.find(b => b.dataset.set === params.get('set')) || choice[0]).dataset.list.split(','));
+    if (Object.hasOwn(vids, params.get('look') || '')) { const id = params.get('look'); if (!pieces.has(id)) pad.set([id, ...pad.list()].slice(0, MAX)); pad.look(pieces.get(id)); }
+    if (document.querySelector('#company')) company(root, pad, valid, say);
+    /* the question sheet */
+    const boxes = [...document.querySelectorAll('#takeaway label')].map(l => [l.firstChild.textContent, l.querySelector('textarea')]), kept = store.get('heart-visit', []);
+    boxes.forEach(([, t], i) => { t.value = kept[i] || ''; t.oninput = () => store.set('heart-visit', boxes.map(b => b[1].value)); });
+    const sheet = () => ['Your Healthy Heart Matters\nFor my next visit', ...boxes.map(([h, t]) => h + '\n' + (t.value.trim() || '\n______________________________\n')), ...[store.get(NOTES, []).map(n => `${n.title}${n.t ? ', at ' + mins(n.t) : ''}: ${n.text}`)].filter(n => n.length).map(n => 'My video notes\n' + n.join('\n')), 'My videos', ...pad.list().map(id => `${vids[id].title}, from ${vids[id].by}\nhttps://www.youtube.com/watch?v=${id}`)].join('\n\n');
+    document.querySelector('#getSheet').onclick = () => { const url = URL.createObjectURL(new Blob([sheet()], { type: 'text/plain;charset=utf-8' })); el('a', { href: url, download: 'My-heart-questions.txt' }).click(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
+    addEventListener('beforeprint', () => { document.querySelector('#paper').textContent = sheet(); }); document.querySelector('#printSheet').onclick = () => print();
+  }
+  /* the tools */
+  let ctx; const tick = (hz = 880, len = .05) => { try { ctx ??= new AudioContext(); ctx.resume(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(.35, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + len); o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + len); } catch { /* no sound here */ } };
+  // Timed from the clock, so the beat doesn't drift
+  const run = (ms, each) => { const t0 = performance.now(); let n = 0, id; const go = () => { if (each(n++) === false) return stop(); id = setTimeout(go, Math.max(0, t0 + n * ms - performance.now())); }; go(); return () => clearTimeout(id); };
+  const TOOLS = {
+    beat: (art, out) => { const press = $('.press', art); return run(60000 / 110, n => { tick(n % 30 ? 760 : 1100); out.textContent = n + 1; if (!calm.matches) press.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(16px)', offset: .35 }, { transform: 'translateY(0)' }], 500); }); },
+    five: (art, out) => run(1100, n => { const k = n % 10; art.classList.toggle('thrusting', k > 4); tick(k > 4 ? 520 : 760, .09); out.textContent = `${k % 5 + 1} ${k > 4 ? 'thrust' : 'back blow'}${k % 5 ? 's' : ''}`; if (!calm.matches) $(k > 4 ? '.thrust' : '.blow', art).animate(k > 4 ? [{ transform: 'none' }, { transform: 'translate(16px,-16px)' }, { transform: 'none' }] : [{ transform: 'rotate(26deg)' }, { transform: 'none' }, { transform: 'rotate(26deg)' }], 700); }),
+    minute: (art, out) => { const ring = $('.ring', art); return run(1000, n => { const s = 60 - n; out.textContent = s === 60 ? '1:00' : '0:' + String(s).padStart(2, '0'); ring.style.strokeDashoffset = n / 60; if (!s) { tick(660, .5); out.textContent = 'Take it again'; return false; } }); },
+  };
+  $$('[data-tool] .tool .go').forEach(b => { const art = b.closest('.scene'), out = $('.count', art), rest = out.textContent, name = b.textContent;
+    if (b.dataset.tool === 'time') { b.onclick = () => { out.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); b.textContent = 'Mark it again'; }; return; }
+    let on = false; b.onclick = () => { if (on) return stop(); stop(); out.textContent = rest; on = true; b.textContent = 'Stop'; art.classList.add('working'); let kill = () => {}; stop = () => { kill(); on = false; b.textContent = name; art.classList.remove('working', 'thrusting'); const r = $('.ring', art); if (r) r.style.strokeDashoffset = 0; if (out.textContent !== 'Take it again') out.textContent = rest; stop = () => {}; }; kill = TOOLS[b.dataset.tool](art, out); }; });
+  if ('speechSynthesis' in window) { $$('.aloud').forEach(b => { b.hidden = false; b.onclick = () => { if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; } const s = b.closest('.scene'), u = new SpeechSynthesisUtterance([$('h2', s).textContent, ...$$('li', s).map((l, i) => `Step ${i + 1}. ${l.textContent}`)].join('. ').replaceAll('911', 'nine one one')); u.lang = 'en-US'; u.rate = .92; u.onstart = () => { b.textContent = 'Stop reading'; }; u.onend = u.onerror = () => { b.textContent = 'Read it to me'; }; speechSynthesis.speak(u); }; }); addEventListener('pagehide', () => speechSynthesis.cancel()); }
+
+  /* choosing what's happening */
+  const show = id => { if (!sets[id] || id === scene) return; stop(); window.speechSynthesis?.cancel(); scene = id; $$('[data-scene]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scene === id)); $$('.scene').forEach(s => { s.hidden = s.id !== 'zone-' + id; }); pad.set(sets[id]); };
+  $$('[data-scene]').forEach(b => { b.onclick = () => { show(b.dataset.scene); history.replaceState(null, '', '#zone-' + b.dataset.scene); say(`${b.textContent}. ${pieces.size} videos are on the pad.`); }; });
+  const fromHash = () => { if (choice.length) return; const m = /^#zone-(\w+)$/.exec(location.hash); if (m && sets[m[1]]) { show(m[1]); root.scrollIntoView(); return true; } };
+  if (!choice.length && !fromHash()) show('collapse'); addEventListener('hashchange', fromHash);
+  const hush = () => $$('svg').forEach(s => { if (calm.matches) { s.setCurrentTime?.(2.5); s.pauseAnimations?.(); } else s.unpauseAnimations?.(); }); hush(); calm.addEventListener('change', hush);
+  new IntersectionObserver(([e]) => root.classList.toggle('seen', e.isIntersecting)).observe(root);
+}

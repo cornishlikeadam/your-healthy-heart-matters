@@ -1,8 +1,0 @@
-data/
-# Her filled-in answers stay on this Mac
-docs/answers/
-node_modules/
-.env
-.DS_Store
-.codebase-memory/
-dist/
