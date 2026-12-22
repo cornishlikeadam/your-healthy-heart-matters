@@ -74,6 +74,10 @@ Emergencies and medicine changes are still answered by the site's own rules and 
 ## Not built
 Email alerts for new messages, sending the newsletter (the list exports as CSV), and online payment.
 
+## The public preview (GitHub Pages)
+
+`node tools/static.mjs` builds every page into `dist/` as plain files, for the public preview at https://cornishlikeadam.github.io/your-healthy-heart-matters/. It runs the real site against a fresh empty database, so no message, member, meeting or password can end up in it. `tools/preview.js` stands in for the server in the browser: the free Ask helper, the daily check-in, the blood pressure and weight logs, the take-home sheets and the video pad all work; forms say plainly that they can’t send, and watch rooms explain that they need the live site. The practice community at `/demo/` is included there. The desk, messages, meetings and watch rooms stay on the real site only. To publish a new preview: build, then copy `dist/` to the `gh-pages` branch.
+
 ## Try the community
 
 Open [the rehearsal](http://localhost:8030/demo) after starting the site. Switch between Forum, Chat, Events and News. Try replying to Mae, asking about a friend in chat, changing an RSVP or opening the cookbook story. The fictional activity runs in the page and clears on reload. No sample accounts or messages are inserted in SQLite. The demo and its navigation disappear with `PUBLIC_SITE=1`.
