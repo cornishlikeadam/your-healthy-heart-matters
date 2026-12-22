@@ -1,0 +1,2 @@
+{ "name": "your-healthy-heart-matters", "private": true, "type": "module", "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node server.js", "test": "node --test" } }

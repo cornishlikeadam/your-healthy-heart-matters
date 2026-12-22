@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+Object.assign(process.env, { PORT: '8031', DATA_DIR: mkdtempSync(tmpdir() + '/heart-'), ADMIN_PASSWORD: 'smoke-test' });
+const { server } = await import('../server.js'), { SCENES, VIDEOS } = await import('../zone.js');
+const B = 'http://localhost:8031', get = async (p, h) => (await fetch(B + p, { headers: h })).text(), post = (path, body, h = {}) => fetch(B + path, { method: 'POST', redirect: 'manual', headers: { origin: B, ...h }, body: new URLSearchParams(body) });
+const login = async () => ({ cookie: (await post('/admin/login', { password: 'smoke-test' })).headers.get('set-cookie').split(';')[0] });
+test.after(() => server.close());
+test('every page answers and links only to pages that exist', async () => { const seen = new Set(['/', '/admin']); for (const p of seen) { const r = await fetch(B + p); assert.equal(r.status, 200, p); const h = await r.text(); assert.doesNotMatch(h, /undefined|\[object|mary\s*kay|empowered conference/i, p); for (const [, l] of h.matchAll(/href="(\/[a-z-]*)(?:#[\w-]*)?"/g)) seen.add(l); } assert.ok(seen.size >= 9); });
+test('every emergency has steps, a source and at least four videos', () => { const ids = new Set(VIDEOS.map(v => v.id)); for (const s of SCENES) { assert.ok(s.vids.length >= 4 && s.vids.every(v => ids.has(v)), s.id); assert.match(s.steps.join(' '), /911/); assert.match(s.src[1], /^https:/); } });
+test('posts wait for approval and other sites cannot post', async () => { assert.equal((await post('/heart-to-heart', { name: 'a', body: 'hidden words' })).status, 303); assert.doesNotMatch(await get('/heart-to-heart'), /hidden words/); assert.equal((await post('/heart-to-heart', { name: 'a', body: 'b' }, { origin: 'https://evil.com' })).status, 403); });
+test('a call request reaches her inbox', async () => { assert.match((await post('/call', { name: 'Ann', contact: '3145550100', pick: 'Cholesterol' })).headers.get('location'), /coaching\?sent=ok/); assert.match(await get('/admin', await login()), /Ann[\s\S]*Cholesterol/); });
+test('only YouTube links go in the zone, and titles are made safe', async () => { const h = await login(); await post('/admin/video', { title: 'Bad', url: 'https://evil.com/watch?v=SMsTLXiyQWc' }, h); await post('/admin/video', { title: '<b>Mine', url: 'https://youtu.be/abcdefghijk', topic: 'CPR' }, h); const z = await get('/emergency'); assert.match(z, /&lt;b&gt;Mine/); assert.doesNotMatch(z, /evil\.com|<b><b>Mine/); });
+test('the meeting link stays hidden until the doors open', async () => { const h = await login(); await post('/admin/room', { title: 'T', link: 'https://zoom.us/j/1' }, h); const code = /meet\?code=(\w{6})/.exec(await get('/admin', h))[1]; assert.doesNotMatch(await (await post('/meet', { code, name: 'A' })).text(), /zoom\.us/); await post('/admin/room/open', { id: '1' }, h); assert.match(await (await post('/meet', { code, name: 'A' })).text(), /zoom\.us/); });
