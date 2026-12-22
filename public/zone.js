@@ -1,55 +1,70 @@
 /* The Emergency Zone. Pick what's happening: the picture, steps, tool and videos all change together. */
-import { calm, Spring, drag, project, rubber } from './fluid.js';
+import { calm, el, store } from './fluid.js';
+import { makePad, NOTES, mins } from './pad.js';
+import { company } from './company.js';
 const root = document.querySelector('#zone');
 if (root) {
   const $ = (s, r = root) => r.querySelector(s), $$ = (s, r = root) => [...r.querySelectorAll(s)];
-  const pad = $('#pad'), said = $('.zsaid'), sets = JSON.parse($('#zscenes').textContent), phone = matchMedia('(max-width:820px)');
-  const vids = Object.fromEntries($$('[data-v]').map(a => [a.dataset.v, { id: a.dataset.v, title: $('b', a).textContent, by: a.dataset.by }]));
-  const MAX = 6, pieces = new Map(); let top = 1, scene = '', stop = () => {};
-  const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k); return n; };
-  const say = t => { said.textContent = t; };
+  const said = $('.zsaid'), sets = JSON.parse($('#zscenes').textContent);
+  const vids = Object.fromEntries($$('[data-v]').map(a => [a.dataset.v, { id: a.dataset.v, title: $('b', a).textContent, by: a.dataset.by, pic: a.dataset.pic }]));
+  const say = t => { said.textContent = t; }; let scene = '', stop = () => {};
   root.classList.add('on');
+  const pad = makePad(root, vids, JSON.parse($('#zties').textContent), say), { pieces, add, drop } = pad, MAX = pad.MAX;
 
-  /* the pad */
-  // [x, y, w, h] as shares of the pad: one large on a two-thirds line, the rest around it
-  const LAY = { 1: [[0, 0, 1, 1]], 2: [[0, .1, .49, .8], [.51, .1, .49, .8]], 3: [[0, 0, .655, 1], [.675, 0, .325, .49], [.675, .51, .325, .49]], 4: [[0, 0, .655, .64], [.675, 0, .325, .49], [.675, .51, .325, .49], [0, .66, .325, .34]], 5: [[0, 0, .655, .64], [.675, 0, .325, .49], [.675, .51, .325, .49], [0, .66, .32, .34], [.335, .66, .32, .34]], 6: [0, 1, 2, 3, 4, 5].map(i => [(i % 3) * .3375, i > 2 ? .51 : 0, .325, .49]) };
-  const put = p => Object.assign(p.n.style, { left: p.b[0] * 100 + '%', top: p.b[1] * 100 + '%', width: p.b[2] * 100 + '%', height: p.b[3] * 100 + '%' });
-  const glide = (p, to, v = []) => to.forEach((n, i) => p.sp[i].go(n, { v: v[i] ?? p.sp[i].v })); // every edge of a video has its own spring
-  const fit = b => { b[2] = Math.min(1, Math.max(.2, b[2])); b[3] = Math.min(1, Math.max(.24, b[3])); b[0] = Math.min(1 - b[2], Math.max(0, b[0])); b[1] = Math.min(1 - b[3], Math.max(0, b[1])); };
-  const line = () => { const l = LAY[pieces.size]; [...pieces.values()].forEach((p, i) => glide(p, l[i])); };
-  const tell = (p, func) => p.f?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), 'https://www.youtube-nocookie.com');
-  const hear = p => { for (const q of pieces.values()) { const on = q === p; q.loud = on; if (q.f) tell(q, on ? 'unMute' : 'mute'); q.s.setAttribute('aria-pressed', on); q.s.textContent = on ? 'Sound on' : 'Sound'; q.n.classList.toggle('loud', on); } };
-  const play = (p, loud) => {
-    if (p.f) tell(p, 'playVideo'); else {
-      p.f = el('iframe', { title: p.v.title, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', src: `https://www.youtube-nocookie.com/embed/${p.v.id}?autoplay=1&mute=${loud ? 0 : 1}&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}` });
-      p.in.replaceChildren(p.f); p.s.hidden = false;
+  $('[data-z=play]').onclick = () => { if (!pieces.size) return say('Pick a video below first.'); pieces.forEach(p => pad.play(p)); say(`Playing ${pieces.size}, all quiet. Tap Sound on the one you want to hear.`); };
+  $('[data-z=stop]').onclick = () => { pieces.forEach(pad.stop); say('All stopped.'); };
+  $$('[data-arrange]').forEach(b => { b.onclick = () => { if (pieces.size) pad.arrange(b.dataset.arrange); }; });
+  const full = $('[data-z=full]'), area = $('#pad'); if (!area.requestFullscreen) full.hidden = true; full.onclick = () => area.requestFullscreen().catch(() => say('This browser won’t fill the screen.'));
+  $('.ztray').onclick = e => { const a = e.target.closest('[data-v]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); const p = pieces.get(a.dataset.v); if (p) { drop(p); pad.lay(); return say(p.v.title + ' is off the pad.'); } if (pieces.size >= MAX) return say('Six is the most the pad holds. Take one away first.'); add(a.dataset.v); pad.lay(); say(vids[a.dataset.v].title + ' is on the pad.'); };
+  const search = $('#videoSearch');
+  let category = 'All';
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const item of $$('.ztray li')) {
+      const label = item.dataset.topic + ' ' + item.textContent;
+      item.hidden = (category !== 'All' && item.dataset.topic !== category) || !label.toLowerCase().includes(query);
+      if (!item.hidden) count++;
     }
-    if (loud) hear(p);
+    $('#matches').textContent = count ? count + ' found. Tap a video to add or remove it.' : 'No matches. Try All or a shorter word.';
+    $('.ztray').scrollLeft = 0;
+  }
+  for (const button of $$('[data-vt]')) button.onclick = () => {
+    category = button.dataset.vt;
+    $$('[data-vt]').forEach(b => b.setAttribute('aria-pressed', b === button));
+    filter();
   };
-  const halt = p => { p.f = null; p.loud = false; p.s.hidden = true; p.s.setAttribute('aria-pressed', false); p.s.textContent = 'Sound'; p.n.classList.remove('loud'); const b = el('button', { type: 'button', className: 'play', ariaLabel: 'Play ' + p.v.title }, el('img', { src: `https://i.ytimg.com/vi/${p.v.id}/hqdefault.jpg`, alt: '', draggable: false })); b.onclick = () => play(p, true); p.in.replaceChildren(b); };
-  const mark = () => $$('[data-v]').forEach(a => a.setAttribute('aria-current', pieces.has(a.dataset.v)));
-  const drop = p => { p.n.remove(); pieces.delete(p.v.id); mark(); };
-  const add = (id, b) => {
-    const v = vids[id], p = { v, b: b ? [...b] : [.3, .25, .4, .5], f: null, loud: false }; p.sp = p.b.map((n, i) => new Spring(n, x => { p.b[i] = x; put(p); }, { r: .42, z: .82, rest: .0004 }));
-    const grip = el('button', { type: 'button', className: 'grip', textContent: v.title, title: `${v.title}, ${v.by}` }), x = el('button', { type: 'button', className: 'x', textContent: '×', ariaLabel: 'Take away ' + v.title }), size = el('span', { className: 'size' });
-    p.s = el('button', { type: 'button', className: 'snd', textContent: 'Sound', hidden: true, ariaLabel: 'Sound on ' + v.title }); p.in = el('div', { className: 'in' });
-    const head = el('header', {}, grip, p.s, x); p.n = el('article', { className: 'vid' }, head, p.in, size); grip.setAttribute('aria-description', 'Arrow keys move it. Hold Shift to resize.');
-    p.s.onclick = () => hear(p.loud ? null : p); x.onclick = () => { drop(p); say(v.title + ' is off the pad.'); };
-    grip.onclick = () => { if (phone.matches) p.n.classList.toggle('big'); };
-    grip.onkeydown = e => { const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!m || phone.matches) return; e.preventDefault(); const o = e.shiftKey ? 2 : 0; const b = p.sp.map(q => q.to); b[o] += m[0] * .04; b[o + 1] += m[1] * .04; fit(b); glide(p, b); };
-    // Follows your hand exactly, gives a little at the edges, and keeps going when you throw it
-    const hold = (t, o) => { let r, from; drag(t, { slop: 3, skip: '.x,.snd', start: () => { if (phone.matches) return false; grip.focus({ preventScroll: true }); r = pad.getBoundingClientRect(); from = [p.b[o], p.b[o + 1]]; pad.classList.add('busy'); p.n.classList.add('held'); p.n.style.zIndex = ++top; },
-      move: (dx, dy) => { const lo = o ? [.2, .24] : [0, 0], hi = o ? [1 - p.b[0], 1 - p.b[1]] : [1 - p.b[2], 1 - p.b[3]]; [dx / r.width, dy / r.height].forEach((d, i) => p.sp[o + i].set(rubber(from[i] + d, lo[i], hi[i], .3))); },
-      end: (vx, vy) => { pad.classList.remove('busy'); p.n.classList.remove('held'); const v = [vx / r.width, vy / r.height], b = [...p.b]; b[o] += o ? 0 : project(v[0], .99); b[o + 1] += o ? 0 : project(v[1], .99); fit(b); const vel = [0, 0, 0, 0]; vel[o] = v[0]; vel[o + 1] = v[1]; glide(p, b, vel); } }); };
-    hold(head, 0); hold(size, 2); pieces.set(id, p); halt(p); p.n.style.zIndex = ++top; pad.append(p.n); put(p); mark(); if (!calm.matches) p.in.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.3,.4,1)' }); return p;
-  };
-  $('[data-z=play]').onclick = () => { if (!pieces.size) return say('Pick a video below first.'); pieces.forEach(p => play(p)); say(`Playing ${pieces.size}, all quiet. Tap Sound on the one you want to hear.`); };
-  $('[data-z=stop]').onclick = () => { pieces.forEach(halt); say('All stopped.'); };
-  $('[data-z=line]').onclick = () => pieces.size && line();
-  const full = $('[data-z=full]'); if (!pad.requestFullscreen) full.hidden = true; full.onclick = () => pad.requestFullscreen().catch(() => say('This browser won’t fill the screen.'));
-  $('.ztray').onclick = e => { const a = e.target.closest('[data-v]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); const p = pieces.get(a.dataset.v); if (p) { drop(p); return say(p.v.title + ' is off the pad.'); } if (pieces.size >= MAX) return say('Six is the most the pad holds. Take one away first.'); add(a.dataset.v); line(); say(vids[a.dataset.v].title + ' is on the pad.'); };
-  $$('[data-vt]').forEach(b => { b.onclick = () => { $$('[data-vt]').forEach(q => q.setAttribute('aria-pressed', q === b)); $$('.ztray li').forEach(l => { l.hidden = b.dataset.vt !== 'All' && l.dataset.topic !== b.dataset.vt; }); }; });
+  search.oninput = filter;
+  filter();
 
+  /* keeping a list, and sending it to somebody */
+  const key = 'heart-watch-v1', valid = ids => [...new Set(ids)].filter(id => Object.hasOwn(vids, id)).slice(0, MAX), params = new URLSearchParams(location.search);
+  const choice = $$('[data-set]'), light = () => { const mix = l => [...l].sort().join(), now = mix(pad.list()), same = b => mix(b.dataset.list.split(',')) === now; choice.forEach(b => b.setAttribute('aria-pressed', same(b))); $$('[data-guide]').forEach(g => { g.hidden = !choice.some(b => b.dataset.set === g.dataset.guide && same(b)); }); $('#padLink').hidden = true; };
+  pad.on('list', light);
+  const replace = ids => { pad.set(ids); say(ids.length === 1 ? 'One video on the pad.' : ids.length + ' videos on the pad.'); };
+  $('[data-pad=clear]').onclick = () => { pad.set([]); say('Choose a video below to begin.'); };
+  $('[data-pad=save]').onclick = () => {
+    if (!pieces.size) return say('Choose a video first.');
+    try { localStorage.setItem(key, pad.list().join(',')); say('Saved on this device. Use Open saved to see the list again.'); } catch { say('This browser blocked saving. Copy the video link instead.'); }
+  };
+  $('[data-pad=load]').onclick = () => { let saved = []; try { saved = valid((localStorage.getItem(key) || '').split(',')); } catch { return say('This browser blocked access to saved videos.'); } if (!saved.length) return say('No videos saved here yet.'); replace(saved); };
+  $('[data-pad=share]').onclick = async () => {
+    if (!pieces.size) return say('Choose a video first.');
+    const link = new URL('/watch', location.origin); link.searchParams.set('videos', pad.list().join(','));
+    try { await navigator.clipboard.writeText(link.href); say('Video link copied. Your notes stay private.'); } catch { const f = $('#padLink'); f.hidden = false; f.value = link.href; f.select(); say('Copy the selected link.'); }
+  };
+  if (choice.length) {
+    for (const b of choice) b.onclick = () => { replace(b.dataset.list.split(',')); history.replaceState(null, '', '?set=' + b.dataset.set); };
+    const shared = valid((params.get('videos') || '').split(',')); replace(shared.length ? shared : (choice.find(b => b.dataset.set === params.get('set')) || choice[0]).dataset.list.split(','));
+    if (Object.hasOwn(vids, params.get('look') || '')) { const id = params.get('look'); if (!pieces.has(id)) pad.set([id, ...pad.list()].slice(0, MAX)); pad.look(pieces.get(id)); }
+    if (document.querySelector('#company')) company(root, pad, valid, say);
+    /* the question sheet */
+    const boxes = [...document.querySelectorAll('#takeaway label')].map(l => [l.firstChild.textContent, l.querySelector('textarea')]), kept = store.get('heart-visit', []);
+    boxes.forEach(([, t], i) => { t.value = kept[i] || ''; t.oninput = () => store.set('heart-visit', boxes.map(b => b[1].value)); });
+    const sheet = () => ['Your Healthy Heart Matters\nFor my next visit', ...boxes.map(([h, t]) => h + '\n' + (t.value.trim() || '\n______________________________\n')), ...[store.get(NOTES, []).map(n => `${n.title}${n.t ? ', at ' + mins(n.t) : ''}: ${n.text}`)].filter(n => n.length).map(n => 'My video notes\n' + n.join('\n')), 'My videos', ...pad.list().map(id => `${vids[id].title}, from ${vids[id].by}\nhttps://www.youtube.com/watch?v=${id}`)].join('\n\n');
+    document.querySelector('#getSheet').onclick = () => { const url = URL.createObjectURL(new Blob([sheet()], { type: 'text/plain;charset=utf-8' })); el('a', { href: url, download: 'My-heart-questions.txt' }).click(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
+    addEventListener('beforeprint', () => { document.querySelector('#paper').textContent = sheet(); }); document.querySelector('#printSheet').onclick = () => print();
+  }
   /* the tools */
   let ctx; const tick = (hz = 880, len = .05) => { try { ctx ??= new AudioContext(); ctx.resume(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(.35, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + len); o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + len); } catch { /* no sound here */ } };
   // Timed from the clock, so the beat doesn't drift
@@ -65,10 +80,10 @@ if (root) {
   if ('speechSynthesis' in window) { $$('.aloud').forEach(b => { b.hidden = false; b.onclick = () => { if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; } const s = b.closest('.scene'), u = new SpeechSynthesisUtterance([$('h2', s).textContent, ...$$('li', s).map((l, i) => `Step ${i + 1}. ${l.textContent}`)].join('. ').replaceAll('911', 'nine one one')); u.lang = 'en-US'; u.rate = .92; u.onstart = () => { b.textContent = 'Stop reading'; }; u.onend = u.onerror = () => { b.textContent = 'Read it to me'; }; speechSynthesis.speak(u); }; }); addEventListener('pagehide', () => speechSynthesis.cancel()); }
 
   /* choosing what's happening */
-  const show = id => { if (!sets[id] || id === scene) return; stop(); window.speechSynthesis?.cancel(); scene = id; $$('[data-scene]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scene === id)); $$('.scene').forEach(s => { s.hidden = s.id !== 'zone-' + id; }); [...pieces.values()].forEach(drop); sets[id].forEach(v => add(v)); line(); };
+  const show = id => { if (!sets[id] || id === scene) return; stop(); window.speechSynthesis?.cancel(); scene = id; $$('[data-scene]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scene === id)); $$('.scene').forEach(s => { s.hidden = s.id !== 'zone-' + id; }); pad.set(sets[id]); };
   $$('[data-scene]').forEach(b => { b.onclick = () => { show(b.dataset.scene); history.replaceState(null, '', '#zone-' + b.dataset.scene); say(`${b.textContent}. ${pieces.size} videos are on the pad.`); }; });
-  const fromHash = () => { const m = /^#zone-(\w+)$/.exec(location.hash); if (m && sets[m[1]]) { show(m[1]); root.scrollIntoView(); return true; } };
-  if (!fromHash()) show('collapse'); addEventListener('hashchange', fromHash);
+  const fromHash = () => { if (choice.length) return; const m = /^#zone-(\w+)$/.exec(location.hash); if (m && sets[m[1]]) { show(m[1]); root.scrollIntoView(); return true; } };
+  if (!choice.length && !fromHash()) show('collapse'); addEventListener('hashchange', fromHash);
   const hush = () => $$('svg').forEach(s => { if (calm.matches) { s.setCurrentTime?.(2.5); s.pauseAnimations?.(); } else s.unpauseAnimations?.(); }); hush(); calm.addEventListener('change', hush);
   new IntersectionObserver(([e]) => root.classList.toggle('seen', e.isIntersecting)).observe(root);
 }

@@ -19,12 +19,24 @@ December 22, 2026. I reconstructed these 18 checks from the project brief and fo
 | 13 | Forum discovery | Checked search, topics, unanswered, newest, most replies and saved filtering. Saves are local to a browser. |
 | 14 | Conversations and moderation | Tested author-only pending questions, approval, answers, reports, reactions, pinned prompts and urgent wording. Read-aloud needs a listening test. |
 | 15 | Practice forum | Tried reactions, saves, filters and inline replies including text resembling markup. Reset clears practice. |
-| 16 | Practice group chat | Tested a scripted exchange with fictional participants. There is no live chat service. |
+| 16 | Practice group chat | Tested a scripted exchange with fictional participants. Live talk now happens in watch rooms, below. |
 | 17 | Events and media | Tested desk creation, Central time calendar export, RSVP inbox, sample RSVP and undo. External media playback remains unverified. |
 | 18 | News | Tested desk-only publishing and removal, link validation, text escaping, home placement and sample story links. |
 
+## Added after that review
+
+| Feature | Evidence and limits |
+|---|---|
+| The house on the home page | Every room opens a page that exists. Opened by click, tap, keyboard and Escape. |
+| Daily check-in | Counts one browser once, and a second tap replaces the first. Refuses other sites. |
+| Breathing guide | Timed 3 seconds in, hold, out, hold. Stops on request. Words only when motion is off. |
+| Video pad | Two real browsers: moved, traded places, made the ring, looked closer, kept a note. |
+| Watch rooms | Two real browsers shared one pad, played the same YouTube video and talked. Six-person limit, wrong codes and a closed room tested. With a stand-in player: slow loading, quick pauses, Stop, two changes at once and a lost seat all end with both pads the same. Not tried over the open internet or with YouTube ads. |
+| The 2,450 dots | Drawn in both shapes, on desktop and phone, and as a still. |
+| Take home | Six sheets, each one page as a PDF (`tools/sheets.mjs` fails if one runs over). Saved readings stay with their own day. Not printed on a real printer. |
+
 ## Repeat the trials
 
-Run `npm test` from the project root using Node 22.13 or newer. For optional Chromium trials use a Python environment with Playwright, run `python -m playwright install chromium`, then `python tools/trial.py`. These tests use temporary databases. Leave local ports 8031, 18039, 18041 and 18042 available. Chromium checks twelve routes at 320, 390, 768 and 1440 CSS pixels. It blocks external HTTPS requests. The demo interactions must send zero POST requests. The moderated forum trial then uses a separate admin session.
+Run `npm test` from the project root using Node 22.13 or newer. For optional Chromium trials use a Python environment with Playwright, run `python -m playwright install chromium`, then `python tools/trial.py`. These tests use temporary databases. Leave local ports 8031, 18039, 18041, 18042, 18043 and 18044 available. Chromium checks fourteen routes at 320, 390, 768 and 1440 CSS pixels. It blocks external HTTPS requests. The demo interactions must send zero POST requests. The moderated forum trial then uses a separate admin session.
 
 Before inviting visitors, test on a physical phone, listen to speech and audio, try the videos and meeting provider, and have Veola review the content, moderation schedule and handling of private submissions. The local tests cover software behavior only.

@@ -11,7 +11,14 @@ The heart coaching business on its own site. Separate from veoladavis.com and fr
 | File | What it holds |
 |---|---|
 | `content.js` | Facts, coaching, FAQ, the Heart Book, her record. Edit words here first. |
-| `zone.js`, `public/zone.js`, `public/zone.css` | The Emergency Zone |
+| `zone.js`, `public/zone.js`, `public/zone.css` | The Emergency Zone, and the list of all 45 videos |
+| `studio.js` | Watch together (`/watch`): the video groups and the visit sheet |
+| `public/pad.js` | The video pad: moving, trading places, the ring, Look closer, notes |
+| `connect.js` | What each video connects to: a library topic, a talk topic, moments to jump to, what to watch next |
+| `rooms.js`, `public/company.js` | Watch rooms. People in a room share one pad and talk. Held in memory only. |
+| `house.js`, `public/porch.js`, `public/porch.css` | The house on the home page, the check-in, the breathing guide, the 2,450 dots |
+| `take.js`, `public/take.js`, `public/take/` | Take home: six sheets to type in and print, and their blank PDFs |
+| `public/demo.js` | The practice community at `/demo` |
 | `kb.js` | The heart library (34 topics) and the business facts the helper answers from. Edit here to change what it knows. |
 | `together.js` | Events, videos and links, and the community: topics, house rules, sentence starters, heart dates of the year |
 | `motion.js` | Which words and sentences move on each page, and how. Edit this to move different words. |
@@ -24,6 +31,8 @@ The heart coaching business on its own site. Separate from veoladavis.com and fr
 | `public/words.js` | Plays the moving words one at a time, and the Pause motion button |
 | `public/site.css`, `public/site.js` | The look, the pulse heart, the running line, the artery, the logs, Read it to me, videos in the page |
 | `tools/questions.py` | Makes Veola's question PDF and reads her answers back |
+| `tools/sheets.mjs` | Makes the blank take-home PDFs again. Run it after changing a sheet, with the site running. |
+| `tools/trial.py` | Optional browser trials |
 | `server.js`, `db.js` | Forms, meetings, conversation, sign-in. Data is in `data/site.db`. |
 
 ## Look
@@ -34,6 +43,15 @@ Veola adds events, videos and links at `/admin`. Visitors can say they're coming
 
 ## Heart to heart (the community)
 Anyone can start a conversation or answer one, by topic. **Every post and every answer waits at `/admin` until Veola reads it**, so somebody has to check it often. Questions nobody has answered get their own list. "Ask everybody" puts one question of hers at the top. A post that sounds like an emergency tells the person to call 911 and is marked on her desk. A cookie lets a browser find its own posts; the site keeps only a scrambled copy of it.
+
+## Watch together
+Anybody can make a room at `/watch` and send the code to up to five people. When one person adds, takes away, trades, plays or pauses a video, everybody sees it, and they can talk. Dragging a video to a loose spot or resizing it stays on your own screen. If somebody's line drops, their seat is held for five minutes. **Nobody at the site is watching these rooms.** Nothing said is saved. A room closes three hours after it opens, or five minutes after the last person leaves, or when the server restarts. Chat that sounds like an emergency shows a 911 note. YouTube supplies the videos, so its own rules and ads apply. To turn the rooms off, start the site with `WATCH_ROOMS=0`.
+
+## The daily check-in
+One tap a day: steady, tired, worried or proud. The site counts taps for the day and keeps only a scrambled mark for each browser, so a second tap changes the first one instead of adding to it. Every number shown is real.
+
+## Take home
+Six sheets: fridge, blood pressure, medicines, next visit, safer house, and a four-week group guide. What people type stays in their own browser. **Veola should read all six before the site goes live.**
 
 ## Members
 Veola adds a member at `/admin` and gives them the code. While the site is a test, `/members` also has a "Try it as a test member" button. It disappears, and stops working, when `PUBLIC_SITE=1`. No money moves through this site.
@@ -60,7 +78,7 @@ Email alerts for new messages, sending the newsletter (the list exports as CSV),
 
 Open [the rehearsal](http://localhost:8030/demo) after starting the site. Switch between Forum, Chat, Events and News. Try replying to Mae, asking about a friend in chat, changing an RSVP or opening the cookbook story. The fictional activity runs in the page and clears on reload. No sample accounts or messages are inserted in SQLite. The demo and its navigation disappear with `PUBLIC_SITE=1`.
 
-The real forum supports Active, Newest, Most replies, unanswered and topic views, direct replies and browser-local saves. The saved filter applies to the current list. Group chat is a simulation only. The desk’s News section publishes real announcements to Events & news and shows the latest headline on the home page.
+The real forum supports Active, Newest, Most replies, unanswered and topic views, direct replies and browser-local saves. The saved filter applies to the current list. The group chat on the demo page is a simulation. Talking in a watch room is real. The desk’s News section publishes real announcements to Events & news and shows the latest headline on the home page.
 
 See [the 18-feature review](docs/FEATURE-CHECK.md) for trial coverage and remaining checks.
 

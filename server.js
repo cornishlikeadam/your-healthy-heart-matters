@@ -7,11 +7,13 @@ import { VIDEOS } from './zone.js';
 import * as T from './together.js';
 import { rules, local } from './brain.js';
 import * as AI from './ai.js';
+import * as R from './rooms.js';
+import { ROOMS_ON } from './studio.js';
 
 const PORT = +process.env.PORT || 8030, HOST = process.env.HOST || '127.0.0.1';
 const LIVE = process.env.PUBLIC_SITE === '1', PROXY = process.env.TRUST_PROXY === '1';
 const PUB = new URL('./public/', import.meta.url).pathname;
-const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const TYPES = { '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.webp': 'image/webp', '.pdf': 'application/pdf' };
 // Rooms that may sit inside the page. Anything else (Zoom) opens in its own window.
 const EMBED = /(^|\.)(daily\.co|whereby\.com)$|^meet\.jit\.si$/;
 const HEAD = {
@@ -48,21 +50,24 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' || req.method === 'HEAD') {
       const said = q.get('sent') || '';
       if (!LIVE && path === '/demo') return send(200, V.demo());
-      if (path === '/') { const b = T.board(''); return send(200, V.home(said, LIVE, { asks: b.asks, last: b.list[0], next: T.events().next[0], update: T.updates()[0] })); }
+      if (path === '/') { const b = T.board(''); return send(200, V.home(said, LIVE, { asks: b.asks, last: b.list[0], next: T.events().next[0], update: T.updates()[0], day: T.checkins(me) })); }
       if (path === '/events') return send(200, V.eventsPage(T.events(), T.media(), said, LIVE, T.updates()));
       const cal = /^\/events\/(\d+)\.ics$/.exec(path), ev = cal && T.event(+cal[1]); if (ev) return send(200, T.ics(ev), 'text/calendar; charset=utf-8', { 'Content-Disposition': `attachment; filename="event-${ev.id}.ics"` });
       const conv = /^\/heart-to-heart\/(\d+)$/.exec(path), th = conv && T.thread(+conv[1], me); if (th) return send(200, V.conversation(th, said, LIVE), undefined, { 'X-Robots-Tag': 'noindex' });
+      if (path === '/watch/room' && ROOMS_ON) { if (limited('line' + ip, 120, 60e3)) return send(429, 'Slow down a little.', 'text/plain'); return R.listen(q.get('key') || '', res, HEAD) || send(410, 'That room has closed.', 'text/plain'); }
+      if (path === '/take') return send(200, V.take(q.get('sheet'), LIVE));
+      if (path === '/watch') return send(200, V.watch(extra(), LIVE));
       if (path === '/emergency') return send(200, V.emergency(extra(), LIVE));
       if (path === '/your-heart') return send(200, V.explained(LIVE));
       if (path === '/numbers') return send(200, V.numbers(LIVE));
       if (path === '/coaching') return send(200, V.coaching(said, LIVE));
       if (path === '/veola') return send(200, V.veola(said, LIVE));
-      if (path === '/heart-to-heart') return send(200, V.talk(...(f => [T.board(me, f), f])({ topic: V.TOPICS.includes(q.get('topic')) ? q.get('topic') : '', show: ['waiting','popular','new'].includes(q.get('show')) ? q.get('show') : '', q: clip(q.get('q'), 60) }), said, LIVE));
+      if (path === '/heart-to-heart') return send(200, V.talk(...(f => [T.board(me, f), f])({ start: q.get('start'), topic: V.TOPICS.includes(q.get('topic')) ? q.get('topic') : '', show: ['waiting','popular','new'].includes(q.get('show')) ? q.get('show') : '', q: clip(q.get('q'), 60) }), said, LIVE, T.checkins(me)));
       if (path === '/meet') return send(200, V.meet({ code: clip(q.get('code'), 6) }, LIVE));
       if (path === '/library') return send(200, V.library(LIVE));
       if (path === '/members') return send(200, V.members(said, LIVE));
       if (path === '/robots.txt') return send(200, LIVE ? 'User-agent: *\nDisallow: /admin\nSitemap: https://yourhealthyheartmatters.com/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n', 'text/plain');
-      if (path === '/sitemap.xml') return send(200, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'emergency', 'your-heart', 'library', 'numbers', 'coaching', 'heart-to-heart', 'events', 'meet', 'members', 'veola'].map(p => `<url><loc>https://yourhealthyheartmatters.com/${p}</loc></url>`).join('')}</urlset>`, 'application/xml');
+      if (path === '/sitemap.xml') return send(200, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'watch', 'take', 'emergency', 'your-heart', 'library', 'numbers', 'coaching', 'heart-to-heart', 'events', 'meet', 'members', 'veola'].map(p => `<url><loc>https://yourhealthyheartmatters.com/${p}</loc></url>`).join('')}</urlset>`, 'application/xml');
       if (path === '/admin') {
         if (!admin) return send(200, V.login(''));
         return send(200, V.admin({ inbox: D.all('SELECT * FROM inbox ORDER BY done, id DESC LIMIT 200'), rooms: D.all('SELECT r.*, (SELECT count(*) FROM guest g WHERE g.room=r.id) AS guests, (SELECT group_concat(name, \', \') FROM guest g WHERE g.room=r.id) AS names FROM room r ORDER BY id DESC'), members: D.all('SELECT * FROM member ORDER BY id DESC'), posts: D.all('SELECT * FROM post ORDER BY live, id DESC LIMIT 200'), items: D.all("SELECT * FROM item WHERE kind='video' ORDER BY id DESC"), updates: T.updates(), media: T.media(), events: D.all('SELECT * FROM event ORDER BY day DESC'), subs: D.one('SELECT count(*) AS n FROM subscriber').n, question: D.setting('question') || '', origin: LIVE ? 'https://yourhealthyheartmatters.com' : `http://${req.headers.host}`, note: said }));
@@ -129,6 +134,21 @@ const server = http.createServer(async (req, res) => {
       return send(404, V.missing(LIVE));
     }
 
+    // Watch together. Everything here is passed along to the people in the room and then forgotten.
+    if (path === '/watch/room' && ROOMS_ON) {
+      const json = (o, s = 200) => send(s, JSON.stringify(o), 'application/json'), what = f.get('do'), key = clip(f.get('key'), 40), name = clip(f.get('name'), 24).replace(/\s+/g, ' ');
+      if (what === 'open' || what === 'join') {
+        if (!name) return json({ error: 'Add your first name so people know who you are.' }, 400);
+        if (limited('room' + what + ip, what === 'open' ? 10 : 20, 10 * 60e3)) return json({ error: 'That’s a lot of tries. Wait ten minutes and try again.' }, 429);
+        let list = []; try { list = JSON.parse(f.get('data') || '[]'); } catch { /* an empty pad */ }
+        const o = what === 'open' ? R.open(name, list) : R.join(clip(f.get('code'), 12).toUpperCase().replace(/[^A-Z0-9]/g, ''), name); return json(o, o.error ? 404 : 200);
+      }
+      if (what === 'leave') { R.leave(key); return json({}); }
+      if (!R.seated(key)) return json({ error: 'The room has closed. You can make a new one.' }, 410);
+      if (limited('seat' + (what === 'pad' || what === 'state' ? 'm' : 's') + key, what === 'pad' || what === 'state' ? 90 : 30, 60e3)) return json({ error: 'Slow down a little, then try again.' }, 429);
+      R.act(key, what, f.get('data')); return json({});
+    }
+
     // The Ask tab. Emergencies and medicine questions are answered here and never sent anywhere.
     if (path === '/ask') {
       const q = clip(f.get('q'), 500), json = (o, s = 200) => send(s, JSON.stringify(o), 'application/json'); if (!q) return json({ title: 'Ask me something', say: ['Type a question, or pick one below.'], cards: [], from: [] });
@@ -171,6 +191,11 @@ const server = http.createServer(async (req, res) => {
       if (limited('tap' + ip, 60, 60 * 60e3)) return send(429, V.missing(LIVE, 'That’s a lot of taps.', 'Please wait an hour.'));
       if (path.endsWith('same')) { const [who, h] = keep(); T.cheer(p.id, who); return go(to + at, h); }
       if (!D.one("SELECT 1 FROM inbox WHERE kind='A post to look at' AND contact=? AND done=0", 'Post ' + p.id)) D.run('INSERT INTO inbox(kind,name,contact,message) VALUES(?,?,?,?)', 'A post to look at', p.name, 'Post ' + p.id, [p.title, p.body].filter(Boolean).join('\n')); return go(to + '?sent=flag#sent');
+    }
+    if (path === '/today') {
+      const mood = T.MOODS.find(m => m.id === f.get('mood')), json = f.get('js') === '1', to = f.get('from') === 'talk' ? '/heart-to-heart' : '/'; if (!mood) return go(to);
+      if (limited('today' + ip, 30, 60 * 60e3)) return send(429, V.missing(LIVE, 'That’s a lot of taps.', 'Please wait an hour.')); const [who, h] = keep(); T.checkIn(mood.id, who);
+      return json ? send(200, JSON.stringify(T.checkins(who)), 'application/json', h) : go(to + '#today', h);
     }
     if (path === '/events/coming') {
       const ev = T.event(+f.get('id') || 0), name = clip(f.get('name'), 60), contact = clip(f.get('contact'), 120); if (!ev) return go('/events'); if (f.get('website')) return go('/events?sent=coming#sent');

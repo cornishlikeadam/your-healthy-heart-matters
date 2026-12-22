@@ -4,3 +4,4 @@ docs/answers/
 node_modules/
 .env
 .DS_Store
+.codebase-memory/

@@ -58,3 +58,44 @@ Several figures on her 2023 site were out of date (heart failure at 5.7 million,
 | Moving | https://medlineplus.gov/howtopreventheartdisease.html |
 | Stress | https://medlineplus.gov/howtopreventheartdisease.html |
 | Smoking and drinking | https://medlineplus.gov/howtopreventheartdisease.html |
+
+## Videos added for Watch together
+
+| Video | From | Link |
+|---|---|---|
+| Making a meal after a stroke | American Heart Association | https://www.youtube.com/watch?v=aBsEHBmAIVo |
+| Doing laundry after a stroke | American Heart Association | https://www.youtube.com/watch?v=G4-f2Jqp5jo |
+| Making your home safe | American Heart Association | https://www.youtube.com/watch?v=XS357HiGea4 |
+| Getting washed and dressed | American Heart Association | https://www.youtube.com/watch?v=iCTpnGckX_I |
+| Planning your week | American Heart Association | https://www.youtube.com/watch?v=2YVKkBU6gUI |
+| When words are hard to find | American Heart Association | https://www.youtube.com/watch?v=ik6uCpbkKDo |
+| The first 90 days | American Heart Association | https://www.youtube.com/watch?v=fq2RjVyJ2T8 |
+| Taking care of the caregiver | American Heart Association | https://www.youtube.com/watch?v=50XovM9ouQI |
+| Checking on a family caregiver | American Heart Association | https://www.youtube.com/watch?v=x9zFzOXatYA |
+| Cooking together · Three recipes | NHLBI · The Heart Truth | https://www.youtube.com/watch?v=gdlVJOkmJd4 |
+| Huli huli chicken | NHLBI | https://www.youtube.com/watch?v=0Hku9svJUcY |
+| Turkey and beef meatballs | NHLBI | https://www.youtube.com/watch?v=BmPuIaXEMkY |
+| Groceries on a budget | American Heart Association | https://www.youtube.com/watch?v=CIOTMZdq9To |
+| Easy recipe swaps | American Heart Association | https://www.youtube.com/watch?v=Onyc0tTogsw |
+| How much salt is too much? | American Heart Association | https://www.youtube.com/watch?v=zJY3KEF-_MU |
+| Treating high blood pressure | CDC | https://www.youtube.com/watch?v=XbLmIoyDJuE |
+| What AFib is | American Heart Association | https://www.youtube.com/watch?v=HNpKUaKqu3A |
+| Diabetes and your heart | American Heart Association | https://www.youtube.com/watch?v=VPxGDESq_fk |
+| Wakisha’s story: a heart attack at 31 | NHLBI | https://www.youtube.com/watch?v=BkC9jg3ji6I |
+| Kathryn’s story: cardiac rehab | American Heart Association | https://www.youtube.com/watch?v=jP9of5XJdBs |
+| Breathe with a doctor | American Heart Association | https://www.youtube.com/watch?v=utAEZj_LzEA |
+| Sleep, the basics | American Heart Association | https://www.youtube.com/watch?v=BszhjnHOX_E |
+| Quitting smoking or vaping | American Heart Association | https://www.youtube.com/watch?v=qk3Gvs6isfM |
+
+## Take-home sheets
+
+| Sheet | Source |
+|---|---|
+| For the fridge | https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack and https://www.cdc.gov/stroke/signs-symptoms/index.html |
+| Two weeks of pressure | https://www.heart.org/en/news/2020/05/22/how-to-accurately-measure-blood-pressure-at-home |
+| My medicines | https://www.heart.org/en/health-topics/consumer-healthcare/medication-information |
+| A safer house | https://www.youtube.com/watch?v=XS357HiGea4 |
+| Breathing guide | https://www.youtube.com/watch?v=utAEZj_LzEA |
+
+## Her first heart site
+The record and her own words cite it by name, with no link, because its About page gives old prices and a refund promise she hasn't confirmed. The archived page: https://web.archive.org/web/20260328184052/https://yourhealthyheartmatters.com/about-us/. A copy is in `docs/recovered-heart-site`.

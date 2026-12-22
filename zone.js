@@ -1,18 +1,29 @@
 // The Emergency Zone: what to do, a moving picture of it, and official videos on a movable pad.
 import { poster } from './public/type.js';
+import { studioHead, company, takeaway } from './studio.js';
+import { ties } from './connect.js';
 // Steps come from the sources named on each one. Check them again when the guidance changes.
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const AHA = 'American Heart Association', ARC = 'American Red Cross';
 export const VIDEOS = [ // [YouTube id, title, who made it, topic]
+  ['aBsEHBmAIVo', 'Making a meal after a stroke', AHA, 'After a stroke'],
+  ['G4-f2Jqp5jo', 'Doing laundry after a stroke', AHA, 'After a stroke'],
+  ['XS357HiGea4', 'Making your home safe', AHA, 'After a stroke'], ['iCTpnGckX_I', 'Getting washed and dressed', AHA, 'After a stroke'], ['2YVKkBU6gUI', 'Planning your week', AHA, 'After a stroke'], ['ik6uCpbkKDo', 'When words are hard to find', AHA, 'After a stroke'], ['fq2RjVyJ2T8', 'The first 90 days', AHA, 'After a stroke'],
+  ['50XovM9ouQI', 'Taking care of the caregiver', AHA, 'Caring for someone'], ['x9zFzOXatYA', 'Checking on a family caregiver', AHA, 'Caring for someone'],
+  ['gdlVJOkmJd4', 'Cooking together · Three recipes', 'NHLBI · The Heart Truth', 'Food'], ['0Hku9svJUcY', 'Huli huli chicken', 'NHLBI', 'Food'], ['BmPuIaXEMkY', 'Turkey and beef meatballs', 'NHLBI', 'Food'], ['CIOTMZdq9To', 'Groceries on a budget', AHA, 'Food'], ['Onyc0tTogsw', 'Easy recipe swaps', AHA, 'Food'], ['zJY3KEF-_MU', 'How much salt is too much?', AHA, 'Food'],
   ['5tx_8LHgxVw', 'Hands-Only CPR in one minute', AHA, 'CPR'], ['M7I3mJTy4RI', 'CPR with an AED, on a man', AHA, 'CPR'], ['6Ko76ANM-z8', 'CPR with an AED, on a woman', AHA, 'CPR'], ['in8j2Q2z3HE', 'How to use an AED on an adult', ARC, 'CPR'], ['psx-QcxL1A8', 'Heart attack or cardiac arrest?', AHA, 'Warning signs'],
   ['Es-Cr9uRXgQ', 'Heart attack warning signs', AHA, 'Warning signs'], ['_IKsovN8Pic', 'Common symptoms of heart attack in women', 'NHLBI', 'Warning signs'], ['v4DdWuoVCgg', 'Why you call 911 instead of driving', AHA, 'Warning signs'], ['XQJGjSko5V4', 'When to call 911', AHA, 'Warning signs'],
   ['C8EO3SM0Y_w', 'B.E. F.A.S.T. to spot a stroke', AHA, 'Stroke'], ['A4ya8CBM51k', 'A doctor explains the stroke signs', AHA, 'Stroke'],
   ['8R3RWC-xx1I', 'An adult is choking', ARC, 'Choking'], ['9pTnepZd5as', 'If a choking adult passes out', ARC, 'Choking'],
-  ['rXTQAHwOdtU', 'Monitoring blood pressure at home', AHA, 'Blood pressure'], ['jyzjgIXTKzE', 'Taking blood pressure medicines as directed', 'CDC', 'Blood pressure'],
-  ['52eMwhf8UfI', 'Heart failure warning signs and symptoms', AHA, 'Heart failure'], ['KLRk8QAQ524', 'The stages of heart failure', AHA, 'Heart failure'],
+  ['rXTQAHwOdtU', 'Monitoring blood pressure at home', AHA, 'Blood pressure'], ['jyzjgIXTKzE', 'Taking blood pressure medicines as directed', 'CDC', 'Blood pressure'], ['XbLmIoyDJuE', 'Treating high blood pressure', 'CDC', 'Blood pressure'],
+  ['52eMwhf8UfI', 'Heart failure warning signs and symptoms', AHA, 'Heart failure'], ['KLRk8QAQ524', 'The stages of heart failure', AHA, 'Heart failure'], ['HNpKUaKqu3A', 'What AFib is', AHA, 'Heart rhythm'], ['VPxGDESq_fk', 'Diabetes and your heart', AHA, 'Diabetes'],
+  ['BkC9jg3ji6I', 'Wakisha’s story: a heart attack at 31', 'NHLBI', 'People’s stories'], ['jP9of5XJdBs', 'Kathryn’s story: cardiac rehab', AHA, 'People’s stories'],
   ['UaolDzxn-vE', 'What is cholesterol?', AHA, 'Cholesterol'], ['sa2RUE21tHc', 'Your cholesterol questions answered', AHA, 'Cholesterol'],
   ['SMsTLXiyQWc', 'Life’s Essential 8', AHA, 'Everyday habits'], ['q88PrTp2kH0', 'A chair workout, 31 minutes', AHA, 'Everyday habits'], ['n6uIOj5SMtQ', 'How community helps fight heart disease in women', 'NHLBI', 'Everyday habits'],
+  ['utAEZj_LzEA', 'Breathe with a doctor', AHA, 'Rest and stress'], ['BszhjnHOX_E', 'Sleep, the basics', AHA, 'Rest and stress'], ['qk3Gvs6isfM', 'Quitting smoking or vaping', AHA, 'Rest and stress'],
 ].map(([id, title, by, topic]) => ({ id, title, by, topic }));
+const PIC = { '52eMwhf8UfI': 'mq2' }; // YouTube's own cover for this one is solid red, so it uses a frame from the video
+const pic = id => `https://i.ytimg.com/vi/${id}/${PIC[id] || 'mqdefault'}.jpg`;
 
 export const SCENES = [
   { id: 'collapse', name: 'Someone collapsed', lead: 'They’re not responding, and not breathing or only gasping.', steps: ['Call 911 and put the phone on speaker.', 'Send someone for an AED.', 'Put both hands in the center of the chest. Push hard and fast.', 'Don’t stop until help takes over.'], note: 'Hands-Only CPR is for teens and adults who suddenly collapse. Babies, children and people who nearly drowned need breaths too.', src: [AHA, 'https://cpr.heart.org/en/cpr-courses-and-kits/hands-only-cpr'], tool: 'beat', vids: ['5tx_8LHgxVw', 'M7I3mJTy4RI', '6Ko76ANM-z8', 'in8j2Q2z3HE', 'psx-QcxL1A8'] },
@@ -37,12 +48,19 @@ const TOOL = {
   five: '<h3>Count with me</h3><button type="button" class="go" data-tool="five">Start counting</button><p class="count" role="status">5 + 5</p><p>Five back blows, five thrusts, and switch.</p>',
   minute: '<h3>Rest one minute</h3><button type="button" class="go" data-tool="minute">Start the minute</button><p class="count" role="timer">1:00</p><p>No talking, feet flat, arm resting. Then take it again.</p>',
 };
-export const zone = (extra = []) => { const all = [...VIDEOS, ...extra]; return `<section class="zone" id="zone"><div class="zhead">${poster([['The Emergency', 66], ['Zone', 146]], 'h1', 'hush')}<p>Find the right thing to do in a time of need. Learn it now, while it’s quiet.</p><p class="now"><a class="go" href="tel:911">Call 911</a><span>Happening right now? Call first.</span></p></div>
+export const zone = (extra = [], watch = false) => { const all = [...VIDEOS, ...extra]; return `<section class="zone" id="zone">${watch ? studioHead : `<div class="zhead">${poster([['The Emergency', 66], ['Zone', 146]], 'h1', 'hush')}<p>Find the right thing to do in a time of need. Learn it now, while it’s quiet.</p><p class="now"><a class="go" href="tel:911">Call 911</a><span>Happening right now? Call first.</span></p></div>
 <div class="zpick" role="group" aria-label="What’s happening?">${SCENES.map((s, i) => `<button type="button" data-scene="${s.id}" aria-pressed="${!i}">${s.name}</button>`).join('')}</div>
 ${SCENES.map(s => `<article class="scene" id="zone-${s.id}" data-tool="${s.tool}"><div class="pic">${ART[s.id]}</div><div class="do"><h2>${s.name}</h2><p>${s.lead}</p><ol>${s.steps.map(t => `<li>${t}</li>`).join('')}</ol>${s.note ? `<p class="fine">${s.note}</p>` : ''}<p class="fine"><button type="button" class="aloud" hidden>Read it to me</button> <a href="${s.src[1]}">Steps from ${s.src[0]}</a></p></div><div class="tool">${TOOL[s.tool]}</div></article>`).join('')}
-<div class="padhead"><h2>The video pad</h2><p>Drag them, stretch them, and play them all at once. Tap Sound on the one you want to hear.</p><div class="bar"><button type="button" data-z="play">Play them all</button><button type="button" data-z="stop">Stop them all</button><button type="button" data-z="line">Line them up</button><button type="button" data-z="full">Fill the screen</button></div></div>
+`}
+<div class="padhead"><h2>The video pad</h2><p>${watch ? '<span class="byhand">Drag one video onto another and they trade places. </span>Tap a title to make it the big one. Look closer shows what a video connects to.' : '<span class="byhand">Drag the titles to move videos. Drop one on another and they trade places. </span><span class="bytap">Tap a title to make it the big one. </span>Tap Sound on the one you want to hear.'}</p><div class="bar"><button type="button" data-z="play">Play them all</button><button type="button" data-z="stop">Stop them all</button><button type="button" data-z="full">Fill the screen</button></div></div>
+<div class="arrange chips" role="group" aria-label="Arrange the videos"><button type="button" data-arrange="big" aria-pressed="true">One big</button><button type="button" data-arrange="even" aria-pressed="false">All even</button><button type="button" data-arrange="ring" aria-pressed="false">Around the heart</button></div>
 <div class="pad" id="pad"></div><p class="zsaid" role="status"></p>
+<div class="bar padtools"><button data-pad="save">Save on this device</button><button data-pad="load">Open saved</button><button data-pad="share">Copy video link</button><button data-pad="clear">Clear pad</button>${watch ? '' : '<a href="/watch">Watch with somebody</a>'}</div>
+<input id="padLink" aria-label="Copy this link" hidden readonly>
+${watch ? company : ''}
+<h2 class="trayhead">Pick your videos</h2>
 <div class="chips" role="group" aria-label="Video topic">${['All', ...new Set(all.map(v => v.topic))].map((t, i) => `<button type="button" data-vt="${t}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
-<ul class="ztray">${all.map(v => `<li data-topic="${v.topic}"><a href="https://www.youtube.com/watch?v=${v.id}" data-v="${v.id}" data-by="${e(v.by)}"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy"><b>${e(v.title)}</b><span>${e(v.by)}</span></a></li>`).join('')}</ul>
+<label class="videoSearch">Find a video<input type="search" id="videoSearch" placeholder="Try cooking, stroke or CPR"></label><p id="matches" role="status"></p>
+<ul class="ztray">${all.map(v => `<li data-topic="${v.topic}"><a href="https://www.youtube.com/watch?v=${v.id}" data-v="${v.id}" data-by="${e(v.by)}" data-pic="${pic(v.id)}"><img src="${pic(v.id)}" alt="" width="320" height="180" loading="lazy"><b>${e(v.title)}</b><span>${e(v.by)}</span></a></li>`).join('')}</ul>
 <p class="fine">This page teaches. It doesn’t replace 911, your doctor or a hands-on class. <a href="https://www.redcross.org/take-a-class">Find a CPR class near you</a></p>
-<script type="application/json" id="zscenes">${JSON.stringify(Object.fromEntries(SCENES.map(s => [s.id, s.vids])))}</script></section>`; };
+<script type="application/json" id="zties">${JSON.stringify(ties(all)).replace(/</g, '\\u003c')}</script><script type="application/json" id="zscenes">${JSON.stringify(Object.fromEntries(SCENES.map(s => [s.id, s.vids])))}</script></section>${watch ? takeaway : ''}`; };

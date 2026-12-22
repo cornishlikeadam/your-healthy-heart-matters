@@ -2,7 +2,8 @@
 export const PHONE = '314-774-2636';
 const A = 'https://www.heart.org/en/health-topics/', C = 'https://www.cdc.gov/';
 export const BPSRC = A + 'high-blood-pressure/understanding-blood-pressure-readings', HD = C + 'heart-disease/data-research/facts-stats/index.html', BP = C + 'high-blood-pressure/data-research/facts-stats/index.html';
-const OLD = ['Her first heart site, archived 2026', 'https://web.archive.org/web/20260328184052/https://yourhealthyheartmatters.com/about-us/'], BIO = ['Her published bio', 'https://web.archive.org/web/20260922152523/https://www.veoladavis.com/meet-veola.html'];
+const OLD = ['Her first heart site'], // no link: that page gives old prices. The address is in docs/RESEARCH.md
+  BIO = ['Her published bio', 'https://web.archive.org/web/20260922152523/https://www.veoladavis.com/meet-veola.html'];
 
 export const FOUR = [
   { id: 'pressure', h: 'High blood pressure', lead: 'The force on your artery walls stays too high.', p: ['It usually has no warning signs, so a cuff is the only way to know. Over time the extra force wears on the heart, brain and kidneys.', 'Nearly half of U.S. adults have it (48%). Among Black adults it’s 59.6%. Only 22.5% of people who have it have it under control.'], coach: 'Taking a reading right, reading your log, and working out what gets in the way of your medicine, your meals or your sleep.', src: ['CDC', BP] },
@@ -58,3 +59,5 @@ export const RECORD = [
   ['On air', 'Community', 'Appeared in a health news segment that SSM Health St. Louis shared', ['SSM Health St. Louis, Facebook', 'https://www.facebook.com/SSMHealthStLouis/posts/thank-you-to-dr-stephanie-schnepp-breast-surgeon-at-ssm-health-st-marys-hospital/10158028745749749/']],
   ['2022', 'Business', 'Registered Your Healthy Heart Matters LLC in October', ['Missouri Secretary of State', 'https://bsd.sos.mo.gov/BusinessEntity/BESearch.aspx?SearchType=0']], ['2023', 'Business', 'Opened the first Your Healthy Heart Matters site', OLD],
 ];
+// Her own words, exactly as she wrote them on her first heart site.
+export const OWNSRC = OLD, OWN = ['What’s holding you back?', 'I don’t believe in a one-size-fits-all approach. Each person is an individual and deserves a caring, compassionate expert to listen to them and help them achieve their optimal health goals.', 'My own journey to finding a heart healthy lifestyle has given me insight into the many challenges one may encounter…'];

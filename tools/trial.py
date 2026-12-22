@@ -16,7 +16,7 @@ def trial(browser, width):
     page.on('request', lambda r: writes.append(r.url) if r.method == 'POST' else None)
     page.route('https://**', lambda r: r.abort())
     loc = page.locator
-    for path in ('/', '/coaching','/meet','/members','/veola','/your-heart','/events','/heart-to-heart','/numbers','/emergency','/library','/demo'):
+    for path in ('/', '/coaching','/meet','/members','/veola','/your-heart','/events','/heart-to-heart','/numbers','/emergency','/library','/watch','/take','/demo'):
         assert page.goto(base+path).status == 200, path
         page.evaluate('document.fonts.ready')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (path,width)
