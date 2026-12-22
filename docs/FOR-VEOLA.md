@@ -10,3 +10,7 @@
 8. What does the rose in your logo stand for? It would be a good line for the site.
 9. Do you have three clients who'd let us use their words? The site has no testimonials because we have none in writing.
 10. Read the Emergency Zone as a nurse. Would you change anything?
+11. Read the heart library as a nurse. It has 34 topics. Would you change anything?
+12. What should membership include, and what should it cost? The site says you'll tell people on the call.
+13. Members can send you their readings. How often will you look? The site tells them you aren't watching around the clock.
+14. Ask the helper a few questions you hear all the time. What did it get wrong?

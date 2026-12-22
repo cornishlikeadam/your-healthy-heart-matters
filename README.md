@@ -5,18 +5,35 @@ The heart coaching business on its own site. Separate from veoladavis.com and fr
 - **Open it:** double-click `Open Your Healthy Heart.command`, or run `npm start`, then http://localhost:8030
 - **Veola's desk:** `/admin`. The password is in `data/ADMIN-PASSWORD.txt`.
 - **Test:** `npm test`
-- **Needs:** Node 22.13 or newer. No packages to install.
+- **Needs:** Node 22.13 or newer. No packages to install, unless you switch on the paid AI (below).
 
 | File | What it holds |
 |---|---|
 | `content.js` | Facts, coaching, FAQ, the Heart Book, her record. Edit words here first. |
 | `zone.js`, `public/zone.js`, `public/zone.css` | The Emergency Zone |
+| `kb.js` | The heart library (34 topics) and the business facts the helper answers from. Edit here to change what it knows. |
+| `brain.js` | The free helper: emergency rules, search, and which action each question leads to |
+| `ai.js` | The paid AI helper. Off by default. |
 | `pages.js` | The pages |
+| `public/dock.js`, `public/dock.css` | The Ask tab, its small browser, and the jobs it does |
+| `public/library.js` | The web of words in the library |
+| `public/fluid.js`, `public/type.js` | Springs, drags, the shared heartbeat, and the stretching headlines |
 | `public/site.css`, `public/site.js` | The look, the pulse heart, the running line, the artery, the logs |
 | `server.js`, `db.js` | Forms, meetings, conversation, sign-in. Data is in `data/site.db`. |
 
 ## Look
-The stethoscope in her logo is one line that draws a heart, so one line runs through the site. Teal, aqua, apricot, ink. No red. Corben for headlines, Anek for reading. Everything sits on thirds. No cards, no shadows.
+The stethoscope in her logo is one line that draws a heart, so one line runs through the site. Teal, aqua, apricot, pink, berry, ink. No red. Anybody for headlines, Anek for reading. Headlines stretch to fill their line and a pulse runs through them on the shared heartbeat. Everything sits on thirds. No cards, no shadows.
+
+## Members
+Veola adds a member at `/admin` and gives them the code. While the site is a test, `/members` also has a "Try it as a test member" button. It disappears, and stops working, when `PUBLIC_SITE=1`. No money moves through this site.
+
+## Switching on the paid AI
+Off by default: answers come from `kb.js` and cost nothing. This spends real money, so decide first.
+1. `npm install`
+2. Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY` on the server. Never put a key in these files.
+3. Start with `AI_LIVE=1`. `AI_DAILY_MAX` caps paid questions a day (150). `AI_MODEL` picks the model (default `claude-opus-5-5`; `claude-haiku-5-5` costs far less).
+
+Emergencies and medicine changes are still answered by the site's own rules and never sent. If the AI fails or the cap is reached, the free helper answers. The AI can only offer a button; the visitor has to tap it.
 
 ## Before it goes live
 1. Veola answers `docs/FOR-VEOLA.md`.

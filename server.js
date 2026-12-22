@@ -4,6 +4,8 @@ import { extname, normalize, join } from 'node:path';
 import * as D from './db.js';
 import * as V from './pages.js';
 import { VIDEOS } from './zone.js';
+import { rules, local } from './brain.js';
+import * as AI from './ai.js';
 
 const PORT = +process.env.PORT || 8030, HOST = process.env.HOST || '127.0.0.1';
 const LIVE = process.env.PUBLIC_SITE === '1', PROXY = process.env.TRUST_PROXY === '1';
@@ -38,6 +40,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x'), path = url.pathname, q = url.searchParams;
     const ip = (PROXY && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
     const token = /(?:^|; )yh=([\w-]+)/.exec(req.headers.cookie || '')?.[1], admin = D.validSession(token);
+    const pass = /(?:^|; )yhm=([\w-]+)/.exec(req.headers.cookie || '')?.[1], member = D.memberOf(pass); V.setVisitor({ member, ai: AI.ON });
     if (REDIRECT[path]) { res.writeHead(301, { ...HEAD, Location: REDIRECT[path] }); return res.end(); }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
@@ -50,11 +53,13 @@ const server = http.createServer(async (req, res) => {
       if (path === '/veola') return send(200, V.veola(said, LIVE));
       if (path === '/heart-to-heart') return send(200, V.talk(D.all('SELECT * FROM post WHERE live=1 ORDER BY id'), D.setting('question'), said, LIVE));
       if (path === '/meet') return send(200, V.meet({ code: clip(q.get('code'), 6) }, LIVE));
+      if (path === '/library') return send(200, V.library(LIVE));
+      if (path === '/members') return send(200, V.members(said, LIVE));
       if (path === '/robots.txt') return send(200, LIVE ? 'User-agent: *\nDisallow: /admin\nSitemap: https://yourhealthyheartmatters.com/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n', 'text/plain');
-      if (path === '/sitemap.xml') return send(200, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'emergency', 'your-heart', 'numbers', 'coaching', 'heart-to-heart', 'meet', 'veola'].map(p => `<url><loc>https://yourhealthyheartmatters.com/${p}</loc></url>`).join('')}</urlset>`, 'application/xml');
+      if (path === '/sitemap.xml') return send(200, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'emergency', 'your-heart', 'library', 'numbers', 'coaching', 'heart-to-heart', 'meet', 'members', 'veola'].map(p => `<url><loc>https://yourhealthyheartmatters.com/${p}</loc></url>`).join('')}</urlset>`, 'application/xml');
       if (path === '/admin') {
         if (!admin) return send(200, V.login(''));
-        return send(200, V.admin({ inbox: D.all('SELECT * FROM inbox ORDER BY done, id DESC LIMIT 200'), rooms: D.all('SELECT r.*, (SELECT count(*) FROM guest g WHERE g.room=r.id) AS guests, (SELECT group_concat(name, \', \') FROM guest g WHERE g.room=r.id) AS names FROM room r ORDER BY id DESC'), posts: D.all('SELECT * FROM post ORDER BY live, id DESC LIMIT 200'), items: D.all('SELECT * FROM item ORDER BY id DESC'), subs: D.one('SELECT count(*) AS n FROM subscriber').n, question: D.setting('question') || '', origin: LIVE ? 'https://yourhealthyheartmatters.com' : `http://${req.headers.host}`, note: said }));
+        return send(200, V.admin({ inbox: D.all('SELECT * FROM inbox ORDER BY done, id DESC LIMIT 200'), rooms: D.all('SELECT r.*, (SELECT count(*) FROM guest g WHERE g.room=r.id) AS guests, (SELECT group_concat(name, \', \') FROM guest g WHERE g.room=r.id) AS names FROM room r ORDER BY id DESC'), members: D.all('SELECT * FROM member ORDER BY id DESC'), posts: D.all('SELECT * FROM post ORDER BY live, id DESC LIMIT 200'), items: D.all('SELECT * FROM item ORDER BY id DESC'), subs: D.one('SELECT count(*) AS n FROM subscriber').n, question: D.setting('question') || '', origin: LIVE ? 'https://yourhealthyheartmatters.com' : `http://${req.headers.host}`, note: said }));
       }
       if (path === '/admin/newsletter.csv' && admin) return send(200, 'email,signed_up\n' + D.all('SELECT * FROM subscriber ORDER BY at').map(s => `${s.email},${s.at}`).join('\n') + '\n', 'text/csv', { 'Content-Disposition': 'attachment; filename="newsletter.csv"' });
       const file = normalize(join(PUB, decodeURIComponent(path)));
@@ -89,6 +94,9 @@ const server = http.createServer(async (req, res) => {
         case '/admin/post/live': D.run('UPDATE post SET live=1-live WHERE id=?', id); return go('/admin#conversation');
         case '/admin/post/delete': D.run('DELETE FROM post WHERE id=?', id); return go('/admin#conversation');
         case '/admin/post/reply': { const p = D.one('SELECT * FROM post WHERE id=? AND parent IS NULL', id), b = clip(f.get('body'), 1500); if (p && b) { D.run('INSERT INTO post(parent,topic,name,body,host,live) VALUES(?,?,?,?,1,1)', id, p.topic, 'Veola', b); D.run('UPDATE post SET live=1 WHERE id=?', id); } return go('/admin#conversation'); }
+        case '/admin/member': { const name = clip(f.get('name'), 60); if (!name) return back('missing', 'members'); D.run('INSERT INTO member(code,name) VALUES(?,?)', D.newCode(), name); return back('member', 'members'); }
+        case '/admin/member/active': D.run('UPDATE member SET active=1-active WHERE id=?', id); return go('/admin#members');
+        case '/admin/member/delete': D.run('DELETE FROM member WHERE id=?', id); return go('/admin#members');
         case '/admin/question': D.setSetting('question', clip(f.get('question'), 200)); return back('question', 'conversation');
         case '/admin/video': {
           const u = httpsUrl(f.get('url')), v = u && videoId(u), title = clip(f.get('title'), 90); if (!v || !title) return back('badvideo', 'videos');
@@ -97,6 +105,31 @@ const server = http.createServer(async (req, res) => {
         case '/admin/video/delete': D.run('DELETE FROM item WHERE id=?', id); return go('/admin#videos');
       }
       return send(404, V.missing(LIVE));
+    }
+
+    // The Ask tab. Emergencies and medicine questions are answered here and never sent anywhere.
+    if (path === '/ask') {
+      const q = clip(f.get('q'), 500), json = (o, s = 200) => send(s, JSON.stringify(o), 'application/json'); if (!q) return json({ title: 'Ask me something', say: ['Type a question, or pick one below.'], cards: [], from: [] });
+      const safe = rules(q); if (safe) return json(safe);
+      if (limited('ask' + ip, 40, 10 * 60e3)) return json({ title: 'Give me a minute', say: ['That’s a lot of questions at once. Try again in ten minutes, or call 314-774-2636.'], cards: [], from: [] }, 429);
+      if (AI.ON) {
+        const day = 'ai-' + new Date().toISOString().slice(0, 10), used = +D.setting(day) || 0;
+        if (used < AI.DAILY) { D.setSetting(day, String(used + 1)); let past = []; try { past = JSON.parse(f.get('past') || '[]').filter(m => ['user', 'assistant'].includes(m?.role) && typeof m.text === 'string' && m.text).map(m => ({ role: m.role, text: m.text.slice(0, 800) })); while (past[0]?.role === 'assistant') past.shift(); } catch { past = []; } const a = await AI.ask(q, past).catch(e => { console.error('AI helper:', e.status || '', e.message); return null; }); if (a) return json(a); }
+      }
+      return json(local(q));
+    }
+    if (path === '/members/in' || path === '/members/try') {
+      const bad = m => send(404, V.members('', LIVE, m)); let m;
+      if (path === '/members/try') { if (LIVE) return send(404, V.missing(LIVE)); m = D.one("SELECT * FROM member WHERE name='Test member'"); if (!m) { D.run('INSERT INTO member(code,name) VALUES(?,?)', D.newCode(), 'Test member'); m = D.one("SELECT * FROM member WHERE name='Test member'"); } }
+      else { if (limited('member' + ip, 12, 15 * 60e3)) return send(429, V.members('', LIVE, 'Too many tries. Wait 15 minutes, or call Veola.')); m = D.one('SELECT * FROM member WHERE code=?', clip(f.get('code'), 12).toUpperCase().replace(/[^A-Z0-9]/g, '')); if (!m) return bad('That code doesn’t match a member. Check it with Veola.'); }
+      if (!m.active) return bad('That membership is paused. Call Veola and she can turn it back on.');
+      return go('/members', { 'Set-Cookie': `yhm=${D.newPass(m.id)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000${LIVE ? '; Secure' : ''}` });
+    }
+    if (path === '/members/out') { D.endPass(pass); return go('/members', { 'Set-Cookie': 'yhm=; Path=/; Max-Age=0' }); }
+    if (path === '/members/send') {
+      if (!member) return send(403, 'Members only.', 'text/plain'); if (limited('send' + member.id, 10, 60 * 60e3)) return send(429, 'Please wait an hour.', 'text/plain');
+      const body = clip(f.get('body'), 3000); if (!body) return go('/members?sent=missing#sent');
+      D.run('INSERT INTO inbox(kind,name,contact,message) VALUES(?,?,?,?)', 'Readings from a member', member.name, `Member code ${member.code}`, body); return go('/members?sent=readings#sent');
     }
 
     if (path === '/meet') {

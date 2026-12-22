@@ -1,4 +1,5 @@
 /* The Emergency Zone. Pick what's happening: the picture, steps, tool and videos all change together. */
+import { Spring, drag, project, rubber } from './fluid.js';
 const root = document.querySelector('#zone');
 if (root) {
   const $ = (s, r = root) => r.querySelector(s), $$ = (s, r = root) => [...r.querySelectorAll(s)];
@@ -13,8 +14,9 @@ if (root) {
   // [x, y, w, h] as shares of the pad: one large on a two-thirds line, the rest around it
   const LAY = { 1: [[0, 0, 1, 1]], 2: [[0, .1, .49, .8], [.51, .1, .49, .8]], 3: [[0, 0, .655, 1], [.675, 0, .325, .49], [.675, .51, .325, .49]], 4: [[0, 0, .655, .64], [.675, 0, .325, .49], [.675, .51, .325, .49], [0, .66, .325, .34]], 5: [[0, 0, .655, .64], [.675, 0, .325, .49], [.675, .51, .325, .49], [0, .66, .32, .34], [.335, .66, .32, .34]], 6: [0, 1, 2, 3, 4, 5].map(i => [(i % 3) * .3375, i > 2 ? .51 : 0, .325, .49]) };
   const put = p => Object.assign(p.n.style, { left: p.b[0] * 100 + '%', top: p.b[1] * 100 + '%', width: p.b[2] * 100 + '%', height: p.b[3] * 100 + '%' });
+  const glide = (p, to, v = []) => to.forEach((n, i) => p.sp[i].go(n, { v: v[i] ?? p.sp[i].v })); // every edge of a video has its own spring
   const fit = b => { b[2] = Math.min(1, Math.max(.2, b[2])); b[3] = Math.min(1, Math.max(.24, b[3])); b[0] = Math.min(1 - b[2], Math.max(0, b[0])); b[1] = Math.min(1 - b[3], Math.max(0, b[1])); };
-  const line = () => { const l = LAY[pieces.size]; [...pieces.values()].forEach((p, i) => { p.b = [...l[i]]; put(p); }); };
+  const line = () => { const l = LAY[pieces.size]; [...pieces.values()].forEach((p, i) => glide(p, l[i])); };
   const tell = (p, func) => p.f?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), 'https://www.youtube-nocookie.com');
   const hear = p => { for (const q of pieces.values()) { const on = q === p; q.loud = on; if (q.f) tell(q, on ? 'unMute' : 'mute'); q.s.setAttribute('aria-pressed', on); q.s.textContent = on ? 'Sound on' : 'Sound'; q.n.classList.toggle('loud', on); } };
   const play = (p, loud) => {
@@ -28,21 +30,18 @@ if (root) {
   const mark = () => $$('[data-v]').forEach(a => a.setAttribute('aria-current', pieces.has(a.dataset.v)));
   const drop = p => { p.n.remove(); pieces.delete(p.v.id); mark(); };
   const add = (id, b) => {
-    const v = vids[id], p = { v, b: b ? [...b] : [.3, .25, .4, .5], f: null, loud: false };
+    const v = vids[id], p = { v, b: b ? [...b] : [.3, .25, .4, .5], f: null, loud: false }; p.sp = p.b.map((n, i) => new Spring(n, x => { p.b[i] = x; put(p); }, { r: .42, z: .82, rest: .0004 }));
     const grip = el('button', { type: 'button', className: 'grip', textContent: v.title, title: `${v.title}, ${v.by}` }), x = el('button', { type: 'button', className: 'x', textContent: '×', ariaLabel: 'Take away ' + v.title }), size = el('span', { className: 'size' });
     p.s = el('button', { type: 'button', className: 'snd', textContent: 'Sound', hidden: true, ariaLabel: 'Sound on ' + v.title }); p.in = el('div', { className: 'in' });
     const head = el('header', {}, grip, p.s, x); p.n = el('article', { className: 'vid' }, head, p.in, size); grip.setAttribute('aria-description', 'Arrow keys move it. Hold Shift to resize.');
     p.s.onclick = () => hear(p.loud ? null : p); x.onclick = () => { drop(p); say(v.title + ' is off the pad.'); };
     grip.onclick = () => { if (phone.matches) p.n.classList.toggle('big'); };
-    grip.onkeydown = e => { const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!m || phone.matches) return; e.preventDefault(); const o = e.shiftKey ? 2 : 0; p.b[o] += m[0] * .02; p.b[o + 1] += m[1] * .02; fit(p.b); put(p); };
-    const hold = (t, o) => t.addEventListener('pointerdown', e => {
-      if (phone.matches || e.button || e.target.closest('.x,.snd')) return; e.preventDefault(); grip.focus({ preventScroll: true });
-      const r = pad.getBoundingClientRect(), [a, c] = [e.clientX, e.clientY], [i, j] = [p.b[o], p.b[o + 1]]; pad.classList.add('busy'); p.n.style.zIndex = ++top;
-      const move = m => { p.b[o] = i + (m.clientX - a) / r.width; p.b[o + 1] = j + (m.clientY - c) / r.height; fit(p.b); put(p); };
-      const end = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); pad.classList.remove('busy'); };
-      addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
-    });
-    hold(head, 0); hold(size, 2); pieces.set(id, p); halt(p); p.n.style.zIndex = ++top; pad.append(p.n); put(p); mark(); return p;
+    grip.onkeydown = e => { const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!m || phone.matches) return; e.preventDefault(); const o = e.shiftKey ? 2 : 0; const b = p.sp.map(q => q.to); b[o] += m[0] * .04; b[o + 1] += m[1] * .04; fit(b); glide(p, b); };
+    // Follows your hand exactly, gives a little at the edges, and keeps going when you throw it
+    const hold = (t, o) => { let r, from; drag(t, { slop: 3, skip: '.x,.snd', start: () => { if (phone.matches) return false; grip.focus({ preventScroll: true }); r = pad.getBoundingClientRect(); from = [p.b[o], p.b[o + 1]]; pad.classList.add('busy'); p.n.classList.add('held'); p.n.style.zIndex = ++top; },
+      move: (dx, dy) => { const lo = o ? [.2, .24] : [0, 0], hi = o ? [1 - p.b[0], 1 - p.b[1]] : [1 - p.b[2], 1 - p.b[3]]; [dx / r.width, dy / r.height].forEach((d, i) => p.sp[o + i].set(rubber(from[i] + d, lo[i], hi[i], .3))); },
+      end: (vx, vy) => { pad.classList.remove('busy'); p.n.classList.remove('held'); const v = [vx / r.width, vy / r.height], b = [...p.b]; b[o] += o ? 0 : project(v[0], .99); b[o + 1] += o ? 0 : project(v[1], .99); fit(b); const vel = [0, 0, 0, 0]; vel[o] = v[0]; vel[o + 1] = v[1]; glide(p, b, vel); } }); };
+    hold(head, 0); hold(size, 2); pieces.set(id, p); halt(p); p.n.style.zIndex = ++top; pad.append(p.n); put(p); mark(); if (!calm.matches) p.in.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.3,.4,1)' }); return p;
   };
   $('[data-z=play]').onclick = () => { if (!pieces.size) return say('Pick a video below first.'); pieces.forEach(p => play(p)); say(`Playing ${pieces.size}, all quiet. Tap Sound on the one you want to hear.`); };
   $('[data-z=stop]').onclick = () => { pieces.forEach(halt); say('All stopped.'); };

@@ -1,0 +1,38 @@
+/* The web of the library. Every topic is a word you can grab, throw and tap, tied to the ones it affects. */
+import { drag, calm, clamp, heart, el } from './fluid.js';
+const web = document.querySelector('#web'), reader = document.querySelector('#reader'), topics = [...reader.querySelectorAll('.topic')], find = document.querySelector('#find'), found = document.querySelector('#found');
+const BIG = new Set(['pressure', 'plaque', 'heartbeat', 'failure', 'cholesterol', 'attack']), MID = new Set(['stroke', 'rhythm', 'valves', 'dash', 'women', 'salt', 'stress', 'move', 'numbers']);
+const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); web.append(svg);
+let W = 1, H = 1, now = '', kick = 0, raf = 0, last = 0, seen = false;
+const nodes = topics.map((t, i) => { const size = BIG.has(t.id) ? 2 : MID.has(t.id) ? 1 : 0, n = el('button', { type: 'button', tabIndex: -1, className: `node s${size} ${t.dataset.kind}`, textContent: t.querySelector('h2').textContent }); web.append(n); const a = i * 2.39996, r = .1 + .4 * Math.sqrt(i / topics.length); return { id: t.id, n, size, near: t.dataset.near.split(' '), x: .5 + Math.cos(a) * r, y: .5 + Math.sin(a) * r, vx: 0, vy: 0, w: 0, h: 0, held: false, ph: i }; });
+const by = Object.fromEntries(nodes.map(n => [n.id, n])), ties = []; for (const a of nodes) for (const id of a.near) if (by[id] && !ties.some(t => t.a === by[id] && t.b === a)) { const p = document.createElementNS(NS, 'path'); svg.append(p); ties.push({ a, b: by[id], p }); }
+const measure = first => { const oW = W, oH = H; W = web.clientWidth; H = web.clientHeight; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); for (const n of nodes) { n.w = n.n.offsetWidth; n.h = n.n.offsetHeight; if (first) { n.x *= W; n.y *= H; } else { n.x *= W / oW; n.y *= H / oH; } } };
+const inside = n => { const px = n.w / 2 + 6, py = n.h / 2 + 6; if (n.x < px || n.x > W - px) { n.x = clamp(n.x, Math.min(px, W / 2), Math.max(W - px, W / 2)); n.vx *= -.5; } if (n.y < py || n.y > H - py) { n.y = clamp(n.y, py, H - py); n.vy *= -.5; } };
+const step = dt => {
+  for (let i = 0; i < nodes.length; i++) { const a = nodes[i];
+    for (let j = i + 1; j < nodes.length; j++) { const b = nodes[j], dx = b.x - a.x || .1, dy = b.y - a.y || .1, d2 = dx * dx + dy * dy + 900, d = Math.sqrt(d2), f = W * H * 9 / d2, fx = dx / d * f, fy = dy / d * f; a.vx -= fx * dt; a.vy -= fy * dt; b.vx += fx * dt; b.vy += fy * dt; }
+    a.vx += (W / 2 - a.x) * 1.2 * dt + Math.sin(last / 1400 + a.ph) * 16 * dt; a.vy += (H / 2 - a.y) * 1.2 * dt + Math.cos(last / 1700 + a.ph * 1.7) * 16 * dt; }
+  const rest = Math.min(W, H) * .3; for (const { a, b } of ties) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - rest) * 1.6 * dt; a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f; }
+  for (const n of nodes) { if (n.held) { n.vx = n.vy = 0; continue; } const k = Math.exp(-3.2 * dt); n.vx *= k; n.vy *= k; n.x += n.vx * dt; n.y += n.vy * dt; inside(n); }
+  // Words never sit on each other: anything overlapping slides out the short way, and a word in your hand shoves the rest
+  for (let pass = 0; pass < 6; pass++) for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], dx = b.x - a.x, dy = b.y - a.y, ox = (a.w + b.w) / 2 + 4 - Math.abs(dx), oy = (a.h + b.h) / 2 + 2 - Math.abs(dy); if (ox <= 0 || oy <= 0) continue; const ma = a.held ? 0 : b.held ? 1 : .5, mb = 1 - ma, up = oy < ox * .8, s = Math.sign(up ? dy : dx) || 1, m = (up ? oy : ox) * .5 * s; if (up) { a.y -= m * ma; b.y += m * mb; } else { a.x -= m * ma; b.x += m * mb; } if (!a.held) inside(a); if (!b.held) inside(b); }
+};
+const paint = () => { for (const n of nodes) n.n.style.transform = `translate(${n.x - n.w / 2}px,${n.y - n.h / 2}px) scale(${1 + (n.id === now ? .1 : .035) * kick})`; for (const { a, b, p } of ties) { const mx = (a.x + b.x) / 2, sag = 18 + Math.abs(a.x - b.x) * .08; p.setAttribute('d', `M${a.x} ${a.y}Q${mx} ${(a.y + b.y) / 2 + sag} ${b.x} ${b.y}`); } };
+const frame = t => { raf = 0; const dt = Math.min(.03, (t - last) / 1000 || 0); last = t; kick *= Math.exp(-dt * 7); step(dt); paint(); if (seen && !calm.matches) raf = requestAnimationFrame(frame); };
+heart.on(() => { kick = 1; });
+const light = id => { const n = by[id]; for (const m of nodes) m.n.classList.toggle('near', !!n && n.near.includes(m.id)); for (const { a, b, p } of ties) p.classList.toggle('lit', a.id === id || b.id === id); };
+const show = (id, move) => { if (!by[id]) return false; now = id; topics.forEach(t => { t.hidden = t.id !== id; }); nodes.forEach(n => { n.n.classList.toggle('now', n.id === id); n.w = n.n.offsetWidth; n.h = n.n.offsetHeight; }); light(id); if (calm.matches) { for (let i = 0; i < 40; i++) step(.02); paint(); } const t = topics.find(t => t.id === id); if (move && !calm.matches) t.animate([{ transform: 'translateX(46px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.9,.2,1)' }); return true; };
+for (const n of nodes) {
+  let gx, gy; drag(n.n, { slop: 4, start: () => { n.held = true; gx = n.x; gy = n.y; n.n.classList.add('held'); light(n.id); }, move: (dx, dy) => { n.x = gx + dx; n.y = gy + dy; if (calm.matches) paint(); }, end: (vx, vy) => { n.held = false; n.vx = vx; n.vy = vy; n.n.classList.remove('held'); light(now); } });
+  n.n.onclick = () => { show(n.id, true); history.replaceState(null, '', '#' + n.id); if (innerWidth <= 820) reader.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); };
+  n.n.onpointerenter = () => light(n.id); n.n.onpointerleave = () => { if (!n.held) light(now); };
+}
+document.addEventListener('click', e => { const a = e.target.closest('main a[href^="#"]'); if (!a || !by[a.hash.slice(1)]) return; e.preventDefault(); show(a.hash.slice(1), true); history.replaceState(null, '', a.hash); if (a.closest('.shelf')) reader.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' }); });
+const text = topics.map(t => [t.id, t.querySelector('h2').textContent.toLowerCase(), (t.dataset.also + ' ' + t.textContent).toLowerCase().replaceAll('’', "'")]);
+const match = q => { const ws = q.toLowerCase().replaceAll('’', "'").split(/\s+/).filter(Boolean); return text.map(([id, n, all]) => [id, ws.every(w => all.includes(w)) ? (n.startsWith(ws[0]) ? 0 : n.includes(ws[0]) ? 1 : all.indexOf(ws[0]) < 160 ? 2 : 3) : 9]).filter(m => m[1] < 9).sort((a, b) => a[1] - b[1]).map(m => m[0]); };
+find.oninput = () => { const q = find.value.trim(), m = q ? match(q) : []; nodes.forEach(n => n.n.classList.toggle('dim', !!q && !m.includes(n.id))); found.textContent = !q ? '' : m.length ? `${m.length} ${m.length === 1 ? 'topic mentions' : 'topics mention'} that. Press return to open ${by[m[0]].n.textContent}.` : 'Nothing here mentions that. Try the Ask tab.'; };
+find.onkeydown = e => { if (e.key !== 'Enter') return; const m = match(find.value.trim()); if (find.value.trim() && m.length) { show(m[0], true); history.replaceState(null, '', '#' + m[0]); } };
+document.body.classList.add('webbed');
+measure(true); for (let i = 0; i < 260; i++) step(.02); if (!show(location.hash.slice(1))) show('pressure'); paint(); document.fonts.ready.then(() => { measure(); for (let i = 0; i < 90; i++) step(.02); paint(); });
+addEventListener('hashchange', () => show(location.hash.slice(1), true)); new ResizeObserver(() => { measure(); paint(); }).observe(web);
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf && !calm.matches) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(web);
