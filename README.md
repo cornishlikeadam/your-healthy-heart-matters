@@ -19,6 +19,7 @@ The heart coaching business on its own site. Separate from veoladavis.com and fr
 | `public/library.js` | The web of words in the library |
 | `public/fluid.js`, `public/type.js` | Springs, drags, the shared heartbeat, and the stretching headlines |
 | `public/site.css`, `public/site.js` | The look, the pulse heart, the running line, the artery, the logs |
+| `tools/questions.py` | Makes Veola's question PDF and reads her answers back |
 | `server.js`, `db.js` | Forms, meetings, conversation, sign-in. Data is in `data/site.db`. |
 
 ## Look
@@ -36,7 +37,7 @@ Off by default: answers come from `kb.js` and cost nothing. This spends real mon
 Emergencies and medicine changes are still answered by the site's own rules and never sent. If the AI fails or the cap is reached, the free helper answers. The AI can only offer a button; the visitor has to tap it.
 
 ## Before it goes live
-1. Veola answers `docs/FOR-VEOLA.md`.
+1. Veola fills in `docs/Questions-for-Veola.pdf` (see `docs/FOR-VEOLA.md`).
 2. A nurse (she is one) reads every step in the Emergency Zone against its source.
 3. Choose a host that runs Node and keeps a disk. Back up `data/`.
 4. Set `PUBLIC_SITE=1`, `HOST=0.0.0.0`, `ADMIN_PASSWORD`, and `TRUST_PROXY=1` only behind a proxy.
