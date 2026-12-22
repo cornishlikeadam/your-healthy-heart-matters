@@ -1,6 +1,10 @@
 // How things move here. Springs you can grab mid-flight, drags that track the finger exactly, throws that keep their speed, and one heartbeat for the whole site.
 import { wide } from './type.js';
-export const calm = matchMedia('(prefers-reduced-motion:reduce)');
+// `calm` is true when the visitor's device asks for less motion, or they pressed Pause. The choice is a cookie, so the next page arrives already still.
+const system = matchMedia('(prefers-reduced-motion:reduce)'), root = document.documentElement;
+class Calm extends EventTarget { get matches() { return system.matches || root.classList.contains('still'); } }
+export const calm = new Calm(); const told = () => calm.dispatchEvent(new Event('change')); system.addEventListener('change', told);
+export const setStill = on => { root.classList.toggle('still', on); document.cookie = `still=${on ? 1 : 0}; Path=/; Max-Age=31536000; SameSite=Strict`; if (on) document.getAnimations().forEach(a => { try { a.finish(); } catch { a.cancel(); } }); told(); };
 export const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } }, del(k) { try { localStorage.removeItem(k); } catch { /* private window */ } } };
 export const el = (t, p = {}, ...kids) => { const n = Object.assign(document.createElement(t), p); n.append(...kids); return n; };
 export const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -42,25 +46,35 @@ export const heart = { get rate() { return rate; }, on(fn) { heard.add(fn); }, s
 function thump() { clearTimeout(timer); if (calm.matches) return; if (!document.hidden) heard.forEach(f => f(performance.now(), 60000 / rate)); timer = setTimeout(thump, 60000 / rate); }
 timer = setTimeout(thump, 900); calm.addEventListener('change', thump);
 
-/* Headlines are vessels. Each beat sends a swell through the letters: one gets wider, so its neighbours give way, and the line never changes length. */
+/* Headlines are vessels. One letter gets wider, so its neighbours give way, and the line never changes length. Each moves in its own way:
+   the pulse runs through; press pinches the middle; trade passes the weight from one side to the other; open widens from the center; hush barely breathes.
+   They move for a few seconds after you reach them, then rest so the page can be read. Pointing at one wakes it. */
+const WAY = {
+  pulse: (u, t, i, n, s, ms) => bell(u - t * 1.9 + .25, .2) + .5 * bell(u - (t - .3) * 1.9 + .25, .16),
+  lubdub: (u, t, i, n, s) => (i < n / 2 ? bell(s / 1000 - .12, .11) : bell(s / 1000 - .44, .1)) * 1.7,
+  press: (u, t, i, n, s, ms) => Math.sin(Math.PI * ms / 3200) ** 2 * (2 * Math.abs(u - .5)) ** 2 * 1.3,
+  trade: (u, t, i, n, s, ms) => (.5 - .5 * Math.cos(Math.PI * ms / 2400 + (u < .5 ? 0 : Math.PI))) * .9,
+  open: (u, t, i, n, s, ms) => Math.sin(Math.PI * ms / 3000) ** 2 * bell(u - .5, .26) * 1.3,
+  hush: (u, t, i, n, s, ms) => .22 * Math.sin(ms / 1300 + u * 5),
+}, ACT = 7000, FADE = 2200;
 const bell = (x, w) => Math.exp(-(x * x) / (w * w)), posters = []; let px = -1e4, py = -1e4, looping = false, beatAt = -1e4, gap = 1000;
 export function vessel(node) {
   const lines = [...node.querySelectorAll('.pl')].map(l => { const s0 = parseFloat(l.style.fontStretch), L = [...l.children].map(n => ({ n, c: n.textContent === ' ' ? ' ' : n.textContent, s: s0, near: 0 })); L.forEach(k => { k.b = (wide(k.c, 150) - wide(k.c, 50)) / 100; }); return { l, s0, L, B: L.reduce((a, k) => a + k.b, 0) }; });
-  const p = { node, lines, on: false, lub: node.classList.contains('lubdub') }; posters.push(p);
+  const p = { node, lines, on: false, way: Object.keys(WAY).find(k => node.classList.contains(k)) || 'pulse', from: 0, rest: node.classList.contains('lubdub') ? 1 : node.classList.contains('now') ? .3 : 0 }; posters.push(p);
   const place = () => { const r = node.getBoundingClientRect(); p.x = r.left + scrollX; p.y = r.top + scrollY; lines.forEach(q => { q.y = q.l.offsetTop + q.l.offsetHeight / 2; q.w = q.l.offsetWidth; }); };
   new ResizeObserver(place).observe(node); place();
-  new IntersectionObserver(([e]) => { p.on = e.isIntersecting; if (p.on) { place(); node.classList.add('in'); if (!looping && !calm.matches) { looping = true; requestAnimationFrame(swell); } } }).observe(node);
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !p.on) p.from = performance.now(); p.on = e.isIntersecting; if (p.on) { place(); node.classList.add('in'); if (!looping && !calm.matches) { looping = true; requestAnimationFrame(swell); } } }).observe(node);
 }
 function swell(now) {
   let any = false; const since = now - beatAt, len = Math.min(gap, 1100);
   for (const p of posters) {
-    if (!p.on) continue; any = true;
+    if (!p.on) continue; any = true; const ms = now - p.from, amp = p.rest + (1 - p.rest) * clamp((ACT + FADE - ms) / FADE, 0, 1);
     p.lines.forEach((q, j) => {
       const n = q.L.length, y = Math.abs(py + scrollY - p.y - q.y), t = (since - j * 70) / len; let sum = 0;
       q.L.forEach((k, i) => {
         const u = (i + .5) / n, x = Math.abs(px + scrollX - p.x - u * q.w), room = clamp((q.s0 - 46) / 45, .2, 1); k.near += (bell(x, 150) * bell(y, 130) - k.near) * .16;
-        const g = p.lub ? (i < n / 2 ? bell(since / 1000 - .12, .11) : bell(since / 1000 - .44, .1)) : bell(u - t * 1.9 + .25, .2) + .5 * bell(u - (t - .3) * 1.9 + .25, .16);
-        k.g = g; k.want = q.s0 + room * ((p.lub ? 74 : 44) * g + 58 * k.near) + 5 * room * Math.sin(now / 900 + i * 1.1 + j * 2);
+        const g = amp * WAY[p.way](u, t, i, n, since, ms);
+        k.g = g; k.want = q.s0 + room * (44 * g + 58 * k.near) + 5 * amp * room * Math.sin(now / 900 + i * 1.1 + j * 2);
       });
       for (let pass = 0; pass < 3; pass++) { sum = 0; for (const k of q.L) sum += k.b * (k.want - q.s0); const c = sum / q.B; for (const k of q.L) k.want = clamp(k.want - c, 50, 150); }
       for (const k of q.L) { k.s = k.want; k.n.style.fontStretch = k.s.toFixed(1) + '%'; k.n.style.transform = `scaleY(${(1 + .07 * Math.min(1, k.g) + .06 * k.near).toFixed(3)})`; }

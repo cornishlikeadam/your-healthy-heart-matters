@@ -1,9 +1,9 @@
 /* The Emergency Zone. Pick what's happening: the picture, steps, tool and videos all change together. */
-import { Spring, drag, project, rubber } from './fluid.js';
+import { calm, Spring, drag, project, rubber } from './fluid.js';
 const root = document.querySelector('#zone');
 if (root) {
   const $ = (s, r = root) => r.querySelector(s), $$ = (s, r = root) => [...r.querySelectorAll(s)];
-  const pad = $('#pad'), said = $('.zsaid'), sets = JSON.parse($('#zscenes').textContent), phone = matchMedia('(max-width:820px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const pad = $('#pad'), said = $('.zsaid'), sets = JSON.parse($('#zscenes').textContent), phone = matchMedia('(max-width:820px)');
   const vids = Object.fromEntries($$('[data-v]').map(a => [a.dataset.v, { id: a.dataset.v, title: $('b', a).textContent, by: a.dataset.by }]));
   const MAX = 6, pieces = new Map(); let top = 1, scene = '', stop = () => {};
   const el = (t, p = {}, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k); return n; };
@@ -69,6 +69,6 @@ if (root) {
   $$('[data-scene]').forEach(b => { b.onclick = () => { show(b.dataset.scene); history.replaceState(null, '', '#zone-' + b.dataset.scene); say(`${b.textContent}. ${pieces.size} videos are on the pad.`); }; });
   const fromHash = () => { const m = /^#zone-(\w+)$/.exec(location.hash); if (m && sets[m[1]]) { show(m[1]); root.scrollIntoView(); return true; } };
   if (!fromHash()) show('collapse'); addEventListener('hashchange', fromHash);
-  if (calm.matches) $$('svg').forEach(s => { s.setCurrentTime?.(2.5); s.pauseAnimations?.(); });
+  const hush = () => $$('svg').forEach(s => { if (calm.matches) { s.setCurrentTime?.(2.5); s.pauseAnimations?.(); } else s.unpauseAnimations?.(); }); hush(); calm.addEventListener('change', hush);
   new IntersectionObserver(([e]) => root.classList.toggle('seen', e.isIntersecting)).observe(root);
 }

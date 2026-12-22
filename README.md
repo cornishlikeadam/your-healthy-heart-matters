@@ -3,6 +3,7 @@
 The heart coaching business on its own site. Separate from veoladavis.com and from every KJ site. Not published.
 
 - **Open it:** double-click `Open Your Healthy Heart.command`, or run `npm start`, then http://localhost:8030
+- **See it on a phone:** double-click `Open on my phone.command`, then type the address it shows into a phone on the same Wi-Fi. Home Wi-Fi only: anyone on it could open the site while that window is open.
 - **Veola's desk:** `/admin`. The password is in `data/ADMIN-PASSWORD.txt`.
 - **Test:** `npm test`
 - **Needs:** Node 22.13 or newer. No packages to install, unless you switch on the paid AI (below).
@@ -12,18 +13,27 @@ The heart coaching business on its own site. Separate from veoladavis.com and fr
 | `content.js` | Facts, coaching, FAQ, the Heart Book, her record. Edit words here first. |
 | `zone.js`, `public/zone.js`, `public/zone.css` | The Emergency Zone |
 | `kb.js` | The heart library (34 topics) and the business facts the helper answers from. Edit here to change what it knows. |
+| `together.js` | Events, videos and links, and the community: topics, house rules, sentence starters, heart dates of the year |
+| `motion.js` | Which words and sentences move on each page, and how. Edit this to move different words. |
 | `brain.js` | The free helper: emergency rules, search, and which action each question leads to |
 | `ai.js` | The paid AI helper. Off by default. |
 | `pages.js` | The pages |
 | `public/dock.js`, `public/dock.css` | The Ask tab, its small browser, and the jobs it does |
 | `public/library.js` | The web of words in the library |
 | `public/fluid.js`, `public/type.js` | Springs, drags, the shared heartbeat, and the stretching headlines |
-| `public/site.css`, `public/site.js` | The look, the pulse heart, the running line, the artery, the logs |
+| `public/words.js` | Plays the moving words one at a time, and the Pause motion button |
+| `public/site.css`, `public/site.js` | The look, the pulse heart, the running line, the artery, the logs, Read it to me, videos in the page |
 | `tools/questions.py` | Makes Veola's question PDF and reads her answers back |
 | `server.js`, `db.js` | Forms, meetings, conversation, sign-in. Data is in `data/site.db`. |
 
 ## Look
-The stethoscope in her logo is one line that draws a heart, so one line runs through the site. Teal, aqua, apricot, pink, berry, ink. No red. Anybody for headlines, Anek for reading. Headlines stretch to fill their line and a pulse runs through them on the shared heartbeat. Everything sits on thirds. No cards, no shadows.
+The stethoscope in her logo is one line that draws a heart, so one line runs through the site. Teal, aqua, apricot, pink, berry, ink. No red. Anybody for headlines, Anek for reading. Headlines stretch to fill their line, and each page's headline moves its own way for about seven seconds, then rests. Important words inside paragraphs move too, one at a time, once each. Nothing flashes. Pause motion stops all of it and is remembered on the next page. The Emergency Zone steps never move. Everything sits on thirds. No cards, no shadows.
+
+## Events and media
+Veola adds events, videos and links at `/admin`. Visitors can say they're coming and save an event to their calendar. Times are Central. With no events yet, the page shows real heart dates of the year, each with its source.
+
+## Heart to heart (the community)
+Anyone can start a conversation or answer one, by topic. **Every post and every answer waits at `/admin` until Veola reads it**, so somebody has to check it often. Questions nobody has answered get their own list. "Ask everybody" puts one question of hers at the top. A post that sounds like an emergency tells the person to call 911 and is marked on her desk. A cookie lets a browser find its own posts; the site keeps only a scrambled copy of it.
 
 ## Members
 Veola adds a member at `/admin` and gives them the code. While the site is a test, `/members` also has a "Try it as a test member" button. It disappears, and stops working, when `PUBLIC_SITE=1`. No money moves through this site.

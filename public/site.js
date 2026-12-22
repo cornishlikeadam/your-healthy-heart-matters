@@ -51,7 +51,8 @@ if (line) {
   const frame = now => { raf = 0; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; rush *= Math.exp(-dt * 3); flow(dt); if (seen && !calm.matches) raf = requestAnimationFrame(frame); };
   pulse.on(() => { rush += 130; });
   addEventListener('scroll', () => { rush = Math.min(1400, rush + Math.abs(scrollY - sy) * 3); sy = scrollY; paint(); }, { passive: true }); new ResizeObserver(route).observe(run); route();
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf && !calm.matches) { last = 0; raf = requestAnimationFrame(frame); } }).observe(run);
+  const wake = () => { paint(); if (seen && !raf && !calm.matches) { last = 0; raf = requestAnimationFrame(frame); } }; calm.addEventListener('change', wake);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(run);
 }
 
 /* Look inside an artery. A cartoon of flow: cells speed up where the pipe is narrow, and the wall swells with each beat. */
@@ -75,12 +76,12 @@ if (cv) {
   const frame = ts => {
     raf = 0; const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; t += dt; for (const k in now) now[k] += (M[mode][k] - now[k]) * .05; block += ((mode === 'plaque' ? slide.value / 100 : 0) - block) * .06; beat = (beat + dt * now.bpm / 60) % 8;
     for (const c of cells) { const v = .05 + .2 * pulse(c.x); c.x += dt * now.push * v * Math.min(3.2, half(c.x) / open(c.x)) * (1 - block * .45) * (1 - c.y * c.y * .55); c.a += dt * 2; if (c.x > 1.03) c.x = -.03; }
-    draw(); if (seen) raf = requestAnimationFrame(frame);
+    draw(); if (seen && !calm.matches) raf = requestAnimationFrame(frame);
   };
   const still = () => { Object.assign(now, M[mode]); block = mode === 'plaque' ? slide.value / 100 : 0; draw(); };
   const set = m => { mode = m; $('#flowsaid').textContent = SAY[m]; press($$('[data-flow]'), $(`[data-flow=${m}]`)); amt.hidden = m !== 'plaque'; if (calm.matches) still(); };
   $$('[data-flow]').forEach(b => { b.onclick = () => set(b.dataset.flow); }); slide.oninput = () => calm.matches && still();
-  size(); addEventListener('resize', () => { size(); draw(); }); if (calm.matches) still(); else new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) { last = 0; raf = requestAnimationFrame(frame); } }).observe(cv);
+  size(); addEventListener('resize', () => { size(); draw(); }); const wake = () => { if (calm.matches) still(); else if (seen && !raf) { last = 0; raf = requestAnimationFrame(frame); } }; calm.addEventListener('change', wake); new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(cv);
 }
 
 /* The morning weigh-in: 3 pounds in a day or 5 in a week means call. */
@@ -142,3 +143,9 @@ if (bp) {
   $$('[data-keep]').forEach(t => { const k = 'heart-book-' + t.dataset.keep; t.value = store.get(k, ''); t.oninput = () => store.set(k, t.value); }); open();
 }
 $('#copybio')?.addEventListener('click', e => navigator.clipboard.writeText($('#bio').textContent).then(() => { e.target.textContent = 'Copied'; }, () => { e.target.textContent = 'Select the text above and copy it'; }));
+
+/* Community and events */
+$$('.starters').forEach(s => { s.hidden = false; s.onclick = e => { const b = e.target.closest('[data-start]'); if (!b) return; const t = $('textarea', s.parentNode); t.value = (t.value.trim() ? t.value.trimEnd() + ' ' : '') + b.dataset.start + ' '; t.focus(); }; });
+if ('speechSynthesis' in window) { speechSynthesis.cancel(); $$('[data-read]').forEach(b => { b.hidden = false; b.onclick = () => { const was = b.dataset.on; speechSynthesis.cancel(); $$('[data-read]').forEach(x => { delete x.dataset.on; x.textContent = 'Read it to me'; }); if (was) return; const u = new SpeechSynthesisUtterance([...b.closest('[data-aloud]').querySelectorAll('h1,.words')].map(n => n.textContent).join('. ')); u.rate = .88; b.dataset.on = 1; b.textContent = 'Stop reading'; u.onend = () => { if (b.dataset.on) { delete b.dataset.on; b.textContent = 'Read it to me'; } }; speechSynthesis.speak(u); }; }); }
+{ const seen = store.get('heart-seen', {}), here = $('[data-seen]'); if (here) { seen[here.dataset.seen] = +here.dataset.n; store.set('heart-seen', seen); } $$('[data-mine]').forEach(a => { const more = +a.dataset.n - (seen[a.dataset.mine] || 0); if (more > 0) a.after(el('span', { className: 'new', textContent: more + ' new' })); }); }
+$$('[data-yt]').forEach(a => { a.onclick = e => { e.preventDefault(); a.replaceWith(el('iframe', { title: a.getAttribute('aria-label').slice(5), allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', src: `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&playsinline=1` })); }; });

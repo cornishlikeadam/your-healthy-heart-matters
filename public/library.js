@@ -35,4 +35,4 @@ find.onkeydown = e => { if (e.key !== 'Enter') return; const m = match(find.valu
 document.body.classList.add('webbed');
 measure(true); for (let i = 0; i < 260; i++) step(.02); if (!show(location.hash.slice(1))) show('pressure'); paint(); document.fonts.ready.then(() => { measure(); for (let i = 0; i < 90; i++) step(.02); paint(); });
 addEventListener('hashchange', () => show(location.hash.slice(1), true)); new ResizeObserver(() => { measure(); paint(); }).observe(web);
-new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf && !calm.matches) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(web);
+const wake = () => { if (seen && !raf && !calm.matches) { last = performance.now(); raf = requestAnimationFrame(frame); } }; calm.addEventListener('change', wake); new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(web);
