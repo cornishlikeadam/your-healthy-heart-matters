@@ -45,6 +45,8 @@ export const urgent = text => { const r = rules(text); return !!r?.alarm; };
 const COUNTS = '(SELECT count(*) FROM post r WHERE r.parent=p.id AND r.live=1) AS answers, (SELECT max(id) FROM post r WHERE r.parent=p.id AND r.live=1) AS newest, (SELECT count(*) FROM cheer c WHERE c.post=p.id) AS same, (SELECT count(*) FROM cheer c WHERE c.post=p.id AND c.who=?) AS did';
 export const board = (me, { topic = '', show = '', q = '' } = {}) => {
   const list = all(`SELECT p.*, ${COUNTS} FROM post p WHERE parent IS NULL AND live=1 ORDER BY max(p.id, coalesce((SELECT max(id) FROM post r WHERE r.parent=p.id AND r.live=1),0)) DESC`, me), n = q.toLowerCase();
+  if (show === 'new') list.sort((a,b) => b.id - a.id);
+  if (show === 'popular') list.sort((a,b) => b.answers - a.answers || b.same - a.same);
   return { asks: list.find(p => p.pin), list: list.filter(p => !p.pin && (!topic || p.topic === topic) && (show !== 'waiting' || !p.answers) && (!n || `${p.title || ''} ${p.body} ${p.name}`.toLowerCase().includes(n) || one("SELECT 1 FROM post WHERE parent=? AND live=1 AND instr(lower(body), ?)", p.id, n))), any: list.some(p => !p.pin), waiting: list.filter(p => !p.pin && !p.answers).length, mine: me ? all(`SELECT p.*, ${COUNTS} FROM post p WHERE parent IS NULL AND mine=? ORDER BY id DESC LIMIT 8`, me, me) : [] };
 };
 export const thread = (id, me) => { const p = one(`SELECT p.*, ${COUNTS} FROM post p WHERE id=? AND parent IS NULL AND (live=1 OR (mine=? AND mine<>''))`, me, id, me); return p && { p, replies: all(`SELECT p.*, ${COUNTS} FROM post p WHERE parent=? AND (live=1 OR (mine=? AND mine<>'')) ORDER BY id`, me, id, me) }; };
@@ -53,3 +55,4 @@ export const cheer = (id, me) => { if (!one('SELECT 1 FROM post WHERE id=? AND l
 export const askAll = text => { run('UPDATE post SET pin=0 WHERE pin=1'); if (text) run("INSERT INTO post(topic,name,title,body,host,live,pin) VALUES('Just talking','Veola',?,'',1,1,1)", text); };
 export const media = () => all("SELECT * FROM item WHERE kind='media' ORDER BY id DESC");
 if (setting('question') && !one('SELECT 1 FROM post WHERE pin=1')) askAll(setting('question')); // a question saved before the community had conversations
+export const updates = () => all("SELECT * FROM item WHERE kind='update' ORDER BY id DESC");

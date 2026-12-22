@@ -41,14 +41,15 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x'), path = url.pathname, q = url.searchParams;
     const ip = (PROXY && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
     const token = /(?:^|; )yh=([\w-]+)/.exec(req.headers.cookie || '')?.[1], admin = D.validSession(token);
-    const pass = /(?:^|; )yhm=([\w-]+)/.exec(req.headers.cookie || '')?.[1], member = D.memberOf(pass); V.setVisitor({ member, ai: AI.ON, still: /(?:^|; )still=1/.test(req.headers.cookie || '') });
+    const pass = /(?:^|; )yhm=([\w-]+)/.exec(req.headers.cookie || '')?.[1], member = D.memberOf(pass); V.setVisitor({ preview: !LIVE, member, ai: AI.ON, still: /(?:^|; )still=1/.test(req.headers.cookie || '') });
     const mark = /(?:^|; )yhv=([\w-]{20,60})/.exec(req.headers.cookie || '')?.[1], me = T.scramble(mark);
     if (REDIRECT[path]) { res.writeHead(301, { ...HEAD, Location: REDIRECT[path] }); return res.end(); }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
       const said = q.get('sent') || '';
-      if (path === '/') { const b = T.board(''); return send(200, V.home(said, LIVE, { asks: b.asks, last: b.list[0], next: T.events().next[0] })); }
-      if (path === '/events') return send(200, V.eventsPage(T.events(), T.media(), said, LIVE));
+      if (!LIVE && path === '/demo') return send(200, V.demo());
+      if (path === '/') { const b = T.board(''); return send(200, V.home(said, LIVE, { asks: b.asks, last: b.list[0], next: T.events().next[0], update: T.updates()[0] })); }
+      if (path === '/events') return send(200, V.eventsPage(T.events(), T.media(), said, LIVE, T.updates()));
       const cal = /^\/events\/(\d+)\.ics$/.exec(path), ev = cal && T.event(+cal[1]); if (ev) return send(200, T.ics(ev), 'text/calendar; charset=utf-8', { 'Content-Disposition': `attachment; filename="event-${ev.id}.ics"` });
       const conv = /^\/heart-to-heart\/(\d+)$/.exec(path), th = conv && T.thread(+conv[1], me); if (th) return send(200, V.conversation(th, said, LIVE), undefined, { 'X-Robots-Tag': 'noindex' });
       if (path === '/emergency') return send(200, V.emergency(extra(), LIVE));
@@ -56,7 +57,7 @@ const server = http.createServer(async (req, res) => {
       if (path === '/numbers') return send(200, V.numbers(LIVE));
       if (path === '/coaching') return send(200, V.coaching(said, LIVE));
       if (path === '/veola') return send(200, V.veola(said, LIVE));
-      if (path === '/heart-to-heart') return send(200, V.talk(...(f => [T.board(me, f), f])({ topic: V.TOPICS.includes(q.get('topic')) ? q.get('topic') : '', show: q.get('show') === 'waiting' ? 'waiting' : '', q: clip(q.get('q'), 60) }), said, LIVE));
+      if (path === '/heart-to-heart') return send(200, V.talk(...(f => [T.board(me, f), f])({ topic: V.TOPICS.includes(q.get('topic')) ? q.get('topic') : '', show: ['waiting','popular','new'].includes(q.get('show')) ? q.get('show') : '', q: clip(q.get('q'), 60) }), said, LIVE));
       if (path === '/meet') return send(200, V.meet({ code: clip(q.get('code'), 6) }, LIVE));
       if (path === '/library') return send(200, V.library(LIVE));
       if (path === '/members') return send(200, V.members(said, LIVE));
@@ -64,7 +65,7 @@ const server = http.createServer(async (req, res) => {
       if (path === '/sitemap.xml') return send(200, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'emergency', 'your-heart', 'library', 'numbers', 'coaching', 'heart-to-heart', 'events', 'meet', 'members', 'veola'].map(p => `<url><loc>https://yourhealthyheartmatters.com/${p}</loc></url>`).join('')}</urlset>`, 'application/xml');
       if (path === '/admin') {
         if (!admin) return send(200, V.login(''));
-        return send(200, V.admin({ inbox: D.all('SELECT * FROM inbox ORDER BY done, id DESC LIMIT 200'), rooms: D.all('SELECT r.*, (SELECT count(*) FROM guest g WHERE g.room=r.id) AS guests, (SELECT group_concat(name, \', \') FROM guest g WHERE g.room=r.id) AS names FROM room r ORDER BY id DESC'), members: D.all('SELECT * FROM member ORDER BY id DESC'), posts: D.all('SELECT * FROM post ORDER BY live, id DESC LIMIT 200'), items: D.all("SELECT * FROM item WHERE kind='video' ORDER BY id DESC"), media: T.media(), events: D.all('SELECT * FROM event ORDER BY day DESC'), subs: D.one('SELECT count(*) AS n FROM subscriber').n, question: D.setting('question') || '', origin: LIVE ? 'https://yourhealthyheartmatters.com' : `http://${req.headers.host}`, note: said }));
+        return send(200, V.admin({ inbox: D.all('SELECT * FROM inbox ORDER BY done, id DESC LIMIT 200'), rooms: D.all('SELECT r.*, (SELECT count(*) FROM guest g WHERE g.room=r.id) AS guests, (SELECT group_concat(name, \', \') FROM guest g WHERE g.room=r.id) AS names FROM room r ORDER BY id DESC'), members: D.all('SELECT * FROM member ORDER BY id DESC'), posts: D.all('SELECT * FROM post ORDER BY live, id DESC LIMIT 200'), items: D.all("SELECT * FROM item WHERE kind='video' ORDER BY id DESC"), updates: T.updates(), media: T.media(), events: D.all('SELECT * FROM event ORDER BY day DESC'), subs: D.one('SELECT count(*) AS n FROM subscriber').n, question: D.setting('question') || '', origin: LIVE ? 'https://yourhealthyheartmatters.com' : `http://${req.headers.host}`, note: said }));
       }
       if (path === '/admin/newsletter.csv' && admin) return send(200, 'email,signed_up\n' + D.all('SELECT * FROM subscriber ORDER BY at').map(s => `${s.email},${s.at}`).join('\n') + '\n', 'text/csv', { 'Content-Disposition': 'attachment; filename="newsletter.csv"' });
       const file = normalize(join(PUB, decodeURIComponent(path)));
@@ -109,6 +110,14 @@ const server = http.createServer(async (req, res) => {
           D.run('INSERT INTO event(title,kind,day,start,finish,place,body,link) VALUES(?,?,?,?,?,?,?,?)', title, T.EVENT_KINDS.includes(f.get('kind')) ? f.get('kind') : T.EVENT_KINDS[0], day, start, finish, clip(f.get('place'), 120), clip(f.get('body'), 1500), u ? u.href : ''); return back('event', 'events');
         }
         case '/admin/event/delete': D.run('DELETE FROM event WHERE id=?', id); return go('/admin#events');
+        case '/admin/update': {
+          const title = clip(f.get('title'), 100), body = clip(f.get('body'), 1500);
+          const link = clip(f.get('url'), 1000), source = link && httpsUrl(link);
+          if (!title || !body || (link && !source)) return back('badupdate', 'updates');
+          D.run("INSERT INTO item(kind,ref,title,url,room) VALUES('update',?,?,?,?)", T.today(), title, source ? source.href : '', body);
+          return go('/admin#updates');
+        }
+        case '/admin/update/delete': D.run("DELETE FROM item WHERE kind='update' AND id=?", id); return go('/admin#updates');
         case '/admin/media': { const u = httpsUrl(f.get('url')), title = clip(f.get('title'), 90); if (!u || !title) return back('badmedia', 'media'); D.run("INSERT INTO item(kind,ref,title,url,room) VALUES('media',?,?,?,?)", videoId(u) || '', title, u.href, T.MEDIA_KINDS.includes(f.get('kind')) ? f.get('kind') : 'Watch'); return back('media', 'media'); }
         case '/admin/media/delete': D.run("DELETE FROM item WHERE id=? AND kind='media'", id); return go('/admin#media');
         case '/admin/video': {

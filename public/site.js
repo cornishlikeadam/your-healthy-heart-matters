@@ -149,3 +149,30 @@ $$('.starters').forEach(s => { s.hidden = false; s.onclick = e => { const b = e.
 if ('speechSynthesis' in window) { speechSynthesis.cancel(); $$('[data-read]').forEach(b => { b.hidden = false; b.onclick = () => { const was = b.dataset.on; speechSynthesis.cancel(); $$('[data-read]').forEach(x => { delete x.dataset.on; x.textContent = 'Read it to me'; }); if (was) return; const u = new SpeechSynthesisUtterance([...b.closest('[data-aloud]').querySelectorAll('h1,.words')].map(n => n.textContent).join('. ')); u.rate = .88; b.dataset.on = 1; b.textContent = 'Stop reading'; u.onend = () => { if (b.dataset.on) { delete b.dataset.on; b.textContent = 'Read it to me'; } }; speechSynthesis.speak(u); }; }); }
 { const seen = store.get('heart-seen', {}), here = $('[data-seen]'); if (here) { seen[here.dataset.seen] = +here.dataset.n; store.set('heart-seen', seen); } $$('[data-mine]').forEach(a => { const more = +a.dataset.n - (seen[a.dataset.mine] || 0); if (more > 0) a.after(el('span', { className: 'new', textContent: more + ' new' })); }); }
 $$('[data-yt]').forEach(a => { a.onclick = e => { e.preventDefault(); a.replaceWith(el('iframe', { title: a.getAttribute('aria-label').slice(5), allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', src: `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&playsinline=1` })); }; });
+
+// Keep saved conversations on this browser only.
+const saveFilter = $('#savedFilter');
+if (saveFilter) {
+  const saved = new Set(store.get('heart-saved', [])), controls = $$('[data-save]');
+  let only = false;
+  function showSaved() {
+    saveFilter.hidden = !controls.length;
+    saveFilter.setAttribute('aria-pressed', String(only));
+    saveFilter.textContent = only ? 'Show all in this list' : 'Saved in this list (' + controls.filter(b => saved.has(b.dataset.save)).length + ')';
+    for (const b of controls) {
+      const on = saved.has(b.dataset.save);
+      b.hidden = false;
+      b.setAttribute('aria-pressed',String(on));
+      b.textContent = on ? 'Saved' : 'Save';
+      b.closest('.conv').hidden = only && !on;
+    }
+  }
+  for (const b of controls) b.onclick = () => {
+    const id = b.dataset.save;
+    if (!saved.delete(id)) saved.add(id);
+    store.set('heart-saved',[...saved]);
+    showSaved();
+  };
+  saveFilter.onclick = () => { only = !only; showSaved(); };
+  showSaved();
+}

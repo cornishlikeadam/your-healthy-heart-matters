@@ -55,3 +55,19 @@ Emergencies and medicine changes are still answered by the site's own rules and 
 
 ## Not built
 Email alerts for new messages, sending the newsletter (the list exports as CSV), and online payment.
+
+## Try the community
+
+Open [the rehearsal](http://localhost:8030/demo) after starting the site. Switch between Forum, Chat, Events and News. Try replying to Mae, asking about a friend in chat, changing an RSVP or opening the cookbook story. The fictional activity runs in the page and clears on reload. No sample accounts or messages are inserted in SQLite. The demo and its navigation disappear with `PUBLIC_SITE=1`.
+
+The real forum supports Active, Newest, Most replies, unanswered and topic views, direct replies and browser-local saves. The saved filter applies to the current list. Group chat is a simulation only. The desk’s News section publishes real announcements to Events & news and shows the latest headline on the home page.
+
+See [the 18-feature review](docs/FEATURE-CHECK.md) for trial coverage and remaining checks.
+
+## Restore from GitHub
+
+Clone the private repository, enter its directory, run `npm test`, then `npm start`. The default local site and practice examples require no network services. A fresh checkout creates a new database and desk password. GitHub contains code and examples only. Real submissions, published updates, events, credentials and filled PDFs stay outside Git.
+
+For a new host use one persistent Node service behind HTTPS. Set the start command to `npm start`, use the host's assigned `PORT` and mount a writable permanent volume at `DATA_DIR` (for example `/var/lib/yhhm`). Set the public flags listed above and supply the admin password through the host's secret settings. Keep the public database separate from testing. To move existing records, stop writes and copy the entire private data directory securely, or use a consistent SQLite backup. Never commit it. Verify that records survive a restart. Review the hard-coded domain in pages.js and server.js if the domain changes.
+
+The launch checklist above still applies. The local preview started with launchctl on this Mac can be stopped with `launchctl remove local.yhhm.preview8030`. The normal launchers work independently.

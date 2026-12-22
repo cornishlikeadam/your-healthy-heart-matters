@@ -9,7 +9,7 @@ export const MOVES = {
   '/your-heart': [['stays too high', 'swell'], ['a cuff is the only way to know', 'mark'], ['59.6%', 'grow'], ['Only 22.5% of people who have it have it under control.', 'fill'], ['builds up', 'swell'], ['You can’t feel it', 'trace'], ['tell your doctor', 'mark'], ['narrows', 'squeeze'], ['1 in 5', 'ring'], ['the number one killer of women', 'mark'], ['can’t pump', 'thud'], ['Weigh yourself every morning.', 'fill'], ['Three pounds or more in a day, or five in a week', 'mark']],
   '/numbers': [['One reading can’t diagnose you', 'mark'], ['five minutes', 'ring'], ['write down both', 'trace'], ['A fast gain can be fluid', 'mark']],
   '/coaching': [['something you can live with', 'trace'], ['a step you can take this week', 'mark'], ['nobody ever explained to you', 'mark'], ['what to ask before you stop one', 'mark'], ['you don’t want another one', 'mark'], ['That’s the job', 'ring'], ['The plan your doctor gave you is where coaching starts.', 'fill'], ['You decide.', 'swell']],
-  '/heart-to-heart': [['There’s a nurse in the room.', 'fill'], ['Veola reads every post first.', 'mark']],
+  '/heart-to-heart': [['Veola reviews posts before they appear.', 'fill'], ['Veola reads every post first.', 'mark']],
   '/events': [['Bring somebody with you.', 'mark'], ['the signs of a stroke', 'mark'], ['Walk with somebody.', 'trace'], ['out loud', 'swell']],
   '/meet': [['last few readings', 'trace']],
   '/veola': [['your side of the cuff', 'trace'], ['39 more', 'grow'], ['she had her own blood pressure to bring down', 'mark'], ['That’s why she doesn’t lecture.', 'fill'], ['one person at a time', 'ring']],
