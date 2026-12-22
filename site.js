@@ -2,6 +2,15 @@ import { Spring, drag, project, rubber, heart as pulse, calm, store, el, clamp }
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on));
 
+/* A form's button waits until its required boxes are filled, and says why when it can't. */
+$$('form').forEach(f => {
+  const btn = f.querySelector('button.go, button[type="submit"]'), req = [...f.querySelectorAll('[required]')];
+  if (!btn || !req.length || f.closest('#dock')) return;
+  const upd = () => { btn.disabled = !req.every(i => i.value.trim() && i.checkValidity()); };
+  req.forEach(i => { i.addEventListener('input', upd); i.addEventListener('change', upd); });
+  upd();
+});
+
 /* The heart at the top. Tap along with your own pulse and the whole site beats at your rate. Pull it and it springs back. */
 const beating = $('.beat');
 if (beating) {
@@ -18,9 +27,11 @@ if (beating) {
   tap.onclick = e => {
     const now = e.timeStamp; if (taps.length && now - taps.at(-1) > 2600) taps = []; if (taps.length && now - taps.at(-1) < 230) return; taps.push(now); taps = taps.slice(-13);
     if (!calm.matches) beating.animate([{ transform: 'scale(.93)' }, { transform: 'scale(1.06)', offset: .5 }, { transform: 'scale(1)' }], 240);
-    if (taps.length < 6) { out.textContent = `Keep going. ${6 - taps.length} more.`; return; }
-    const gaps = taps.slice(1).map((t, i) => t - taps[i]).sort((a, b) => a - b); pulse.set(60000 / gaps[gaps.length >> 1]); const rate = pulse.rate;
-    $('span', tap).textContent = rate + ' a minute'; out.textContent = rate > 100 ? 'Over 100. If you’ve been sitting still, mention it to your doctor.' : rate < 60 ? 'Under 60. That can be normal, and so can some medicines. If you feel dizzy or faint, call your doctor.' : 'Resting, 60 to 100 is usual for most adults.';
+    if (taps.length < 6) { out.textContent = `Keep tapping. ${6 - taps.length} more, one per beat.`; return; }
+    const gaps = taps.slice(1).map((t, i) => t - taps[i]).sort((a, b) => a - b), rate = Math.round(60000 / gaps[gaps.length >> 1]);
+    if (rate < 40 || rate > 180) { out.textContent = `About ${rate} a minute. That count is hard to believe. Rest a moment, then tap each beat again.`; $('span', tap).textContent = 'Tap your pulse'; return; }
+    pulse.set(rate); $('span', tap).textContent = rate + ' a minute';
+    out.textContent = `A rough count: ${rate} a minute. Not a medical reading. Resting, 60 to 100 is usual for most adults (NHLBI). Tap again to redo.`;
   };
 }
 
