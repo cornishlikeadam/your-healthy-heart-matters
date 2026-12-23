@@ -1,0 +1,23 @@
+{
+  "nodes": [
+    { "id": "start", "type": "file", "file": "docs/ai101/00-start-here.md", "x": -480, "y": -260, "width": 320, "height": 140, "color": "1" },
+    { "id": "build", "type": "file", "file": "docs/ai101/01-how-it-is-built.md", "x": -480, "y": 0, "width": 320, "height": 140, "color": "2" },
+    { "id": "public", "type": "file", "file": "docs/ai101/02-how-it-goes-public.md", "x": -480, "y": 260, "width": 320, "height": 140, "color": "3" },
+    { "id": "data", "type": "file", "file": "docs/ai101/03-where-the-data-goes.md", "x": 0, "y": 260, "width": 320, "height": 140, "color": "4" },
+    { "id": "teach", "type": "file", "file": "docs/ai101/04-teaching-veola.md", "x": 0, "y": 0, "width": 320, "height": 140, "color": "5" },
+    { "id": "rust", "type": "file", "file": "docs/ai101/05-the-rust-question.md", "x": 0, "y": -260, "width": 320, "height": 140, "color": "6" },
+    { "id": "course", "type": "file", "file": "docs/course-for-veola.html", "x": 480, "y": 0, "width": 320, "height": 140, "color": "5" },
+    { "id": "decision", "type": "file", "file": "docs/ai101/decision-note.md", "x": 480, "y": 260, "width": 320, "height": 140, "color": "1" },
+    { "id": "log", "type": "file", "file": "docs/ai101/ai-use-log.md", "x": 480, "y": -260, "width": 320, "height": 140, "color": "1" }
+  ],
+  "edges": [
+    { "id": "e1", "fromNode": "start", "fromSide": "bottom", "toNode": "build", "toSide": "top" },
+    { "id": "e2", "fromNode": "build", "fromSide": "bottom", "toNode": "public", "toSide": "top" },
+    { "id": "e3", "fromNode": "public", "fromSide": "right", "toNode": "data", "toSide": "left" },
+    { "id": "e4", "fromNode": "build", "fromSide": "right", "toNode": "teach", "toSide": "left" },
+    { "id": "e5", "fromNode": "start", "fromSide": "top", "toNode": "rust", "toSide": "bottom" },
+    { "id": "e6", "fromNode": "teach", "fromSide": "right", "toNode": "course", "toSide": "left" },
+    { "id": "e7", "fromNode": "data", "fromSide": "right", "toNode": "decision", "toSide": "left" },
+    { "id": "e8", "fromNode": "rust", "fromSide": "right", "toNode": "log", "toSide": "left" }
+  ]
+}

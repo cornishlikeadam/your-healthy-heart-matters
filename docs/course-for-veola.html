@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your site, explained | Your Healthy Heart Matters</title>
+<meta name="description" content="A short course for Veola Davis on how her website works, where information goes, and how she stays in control of it.">
+<style>
+  @font-face { font-family: Anybody; src: url(../public/fonts/anybody.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+  @font-face { font-family: Anek; src: url(../public/fonts/anek.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
+  :root { --ink:#06282d; --teal:#005057; --apricot:#ffb489; --aqua:#a9ecdf; --mist:#e4f7f3; --pink:#ff9ecb; --berry:#a23a70; --paper:#fffaf5; --edge: clamp(20px, 6vw, 90px); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 450 20px/1.55 Anek, "Trebuchet MS", sans-serif; }
+  h1, h2, h3 { font-family: Anybody, "Arial Black", sans-serif; font-weight: 850; font-stretch: 88%; line-height: 1.04; letter-spacing: -.02em; margin: 0 0 .4em; text-wrap: balance; }
+  h1 { font-size: clamp(40px, 7vw, 84px); }
+  h2 { font-size: clamp(30px, 4vw, 48px); }
+  h3 { font-size: 26px; }
+  p { max-width: 34em; margin: 0 0 1em; text-wrap: pretty; }
+  a { color: inherit; text-underline-offset: .2em; }
+  img { max-width: 100%; height: auto; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 var(--edge); }
+  header.top { background: var(--teal); color: #fff; padding: 26px var(--edge); display: flex; align-items: center; gap: 20px; }
+  header.top img { width: 74px; }
+  header.top b { font: 850 24px/1.1 Anybody, sans-serif; }
+  header.top span { font-size: 16px; display: block; font-weight: 450; }
+  section { padding: 54px 0; border-bottom: 2px solid var(--mist); }
+  .lede { font-size: clamp(21px, 2vw, 26px); }
+  .num { display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--pink); color: var(--ink); font: 900 28px/1 Anybody, sans-serif; margin-right: 14px; vertical-align: 6px; }
+  .pill { display: inline-block; background: var(--aqua); border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: 16px; }
+  .map { background: var(--mist); border-radius: 8px 40px 40px; padding: clamp(16px, 3vw, 34px); margin: 26px 0; }
+  .map svg { width: 100%; height: auto; display: block; }
+  .map text { font-family: Anek, sans-serif; font-weight: 700; fill: var(--ink); }
+  .map .small { font-weight: 450; font-size: 12px; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 24px 0; }
+  .three > div { background: var(--mist); border-radius: 8px 28px 28px; padding: 22px; }
+  .three h3 { margin-bottom: .3em; }
+  .three p { margin: 0; font-size: 18px; }
+  .three .face { font-size: 40px; line-height: 1; display: block; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; max-width: 900px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-bottom: 1px solid #d8e9e4; }
+  th { font-family: Anybody, sans-serif; font-weight: 800; width: 30%; }
+  ol.do { list-style: none; padding: 0; counter-reset: n; max-width: 780px; }
+  ol.do li { counter-increment: n; position: relative; padding: 10px 0 10px 3em; }
+  ol.do li::before { content: counter(n); position: absolute; left: 0; top: .1em; font: 900 30px/1 Anybody, sans-serif; color: var(--berry); }
+  .say { font: 800 clamp(24px, 3vw, 34px)/1.3 Anybody, sans-serif; background: var(--pink); padding: 22px 26px; border-radius: 8px 30px 30px; max-width: 760px; }
+  .care { background: #fff1e8; border-left: 8px solid var(--apricot); padding: 20px 24px; border-radius: 0 24px 24px 0; max-width: 820px; }
+  .care b { font-family: Anybody, sans-serif; }
+  .check { list-style: none; padding: 0; max-width: 760px; }
+  .check li { padding: 10px 0 10px 40px; position: relative; border-bottom: 1px dashed #cfe4de; }
+  .check li::before { content: ""; position: absolute; left: 0; top: 12px; width: 22px; height: 22px; border: 3px solid var(--teal); border-radius: 6px; }
+  footer { background: var(--teal); color: #fff; padding: 44px var(--edge); }
+  footer p { max-width: 40em; }
+  @media (max-width: 720px) { .three { grid-template-columns: 1fr; } th { width: 40%; } }
+  @media print { header.top, footer { color: #000; background: none; } section { break-inside: avoid; padding: 24px 0; } .map { background: none; border: 2px solid #999; } body { font-size: 14px; } }
+</style>
+</head>
+<body>
+<header class="top"><img src="../public/img/heart-logo-light.png" alt=""><div><b>Your Healthy Heart Matters</b><span>A short course for Veola Davis, RN</span></div></header>
+
+<main>
+<div class="wrap">
+
+<section>
+  <h1>Your site, explained</h1>
+  <p class="lede">This is your website in plain words. It says what each part does, where information goes, and how you stay in control of it. Read one lesson at a time. Nothing here can break anything.</p>
+  <p><span class="pill">✍️ Written for Veola</span> <span class="pill">🖨️ Prints on paper</span></p>
+</section>
+
+<section>
+  <h2><span class="num">1</span>Three doors, one address</h2>
+  <p>People come to one place, <b>veoladavis.com</b>, and find three parts of your work:</p>
+  <div class="three">
+    <div><span class="face" aria-hidden="true">🌿</span><h3>AMEN-A</h3><p>Your ministry and the Empowered Conference. Gifts go here, and only here.</p></div>
+    <div><span class="face" aria-hidden="true">❤️</span><h3>Your Healthy Heart Matters</h3><p>Your heart coaching, the blood pressure log, the Heart Book and the Emergency Zone.</p></div>
+    <div><span class="face" aria-hidden="true">💄</span><h3>Beauty consultations</h3><p>Your own independent business. No store name, no shop, no gifts.</p></div>
+  </div>
+  <p>They share one address and one quiet design, but they are three different things. The site says so at the bottom of every page.</p>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Where everything goes</h2>
+  <p>Information can only go to three places. Knowing them is most of knowing your site.</p>
+  <div class="map">
+    <svg viewBox="0 0 900 420" role="img" aria-label="A map: a visitor's browser keeps their private notes; the site on Veola's computer holds messages and posts; her desk sees them; YouTube and Facebook see only video and link taps.">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#005057"/></marker>
+      </defs>
+      <rect x="20" y="30" width="250" height="110" rx="18" fill="#fff" stroke="#005057" stroke-width="3"/>
+      <text x="40" y="70" font-size="19">👩🏾 Someone visiting</text>
+      <text x="40" y="98" class="small">Reads a page, watches a video,</text>
+      <text x="40" y="116" class="small">writes a message.</text>
+
+      <rect x="20" y="260" width="250" height="130" rx="18" fill="#fff" stroke="#005057" stroke-width="3"/>
+      <text x="40" y="300" font-size="19">📱 Their own device</text>
+      <text x="40" y="328" class="small">Blood pressure log, weights,</text>
+      <text x="40" y="346" class="small">the Heart Book, the sheets.</text>
+      <text x="40" y="368" class="small">Nobody else sees these.</text>
+
+      <rect x="360" y="30" width="270" height="160" rx="18" fill="#e4f7f3" stroke="#005057" stroke-width="3"/>
+      <text x="380" y="70" font-size="19">💻 The site</text>
+      <text x="380" y="98" class="small">A small program that answers</text>
+      <text x="380" y="116" class="small">when someone asks for a page.</text>
+      <text x="380" y="144" class="small">It runs on your computer, or</text>
+      <text x="380" y="162" class="small">on a host you pay for.</text>
+
+      <rect x="360" y="260" width="270" height="130" rx="18" fill="#fff1e8" stroke="#005057" stroke-width="3"/>
+      <text x="380" y="300" font-size="19">🗄️ The drawer</text>
+      <text x="380" y="328" class="small">One file: messages, posts,</text>
+      <text x="380" y="346" class="small">members, meetings.</text>
+      <text x="380" y="368" class="small">It never goes to GitHub.</text>
+
+      <rect x="700" y="30" width="180" height="110" rx="18" fill="#ff9ecb" stroke="#005057" stroke-width="3"/>
+      <text x="718" y="70" font-size="19">🪑 Your desk</text>
+      <text x="718" y="98" class="small">You read, approve,</text>
+      <text x="718" y="116" class="small">and open meetings.</text>
+
+      <rect x="700" y="260" width="180" height="130" rx="18" fill="#fff" stroke="#005057" stroke-width="3"/>
+      <text x="718" y="300" font-size="19">🌍 Other companies</text>
+      <text x="718" y="328" class="small">YouTube, when a video plays.</text>
+      <text x="718" y="346" class="small">Facebook, if a link is tapped.</text>
+      <text x="718" y="368" class="small">They never see the drawer.</text>
+
+      <path d="M150 140 V255" stroke="#005057" stroke-width="3" marker-end="url(#arrow)"/>
+      <path d="M270 85 H355" stroke="#005057" stroke-width="3" marker-end="url(#arrow)"/>
+      <path d="M500 190 V255" stroke="#005057" stroke-width="3" marker-end="url(#arrow)"/>
+      <path d="M630 300 H695" stroke="#005057" stroke-width="3" marker-end="url(#arrow)"/>
+      <path d="M630 100 H695" stroke="#005057" stroke-width="3" marker-end="url(#arrow)"/>
+      <path d="M790 255 V145" stroke="#005057" stroke-width="3" stroke-dasharray="8 7" marker-end="url(#arrow)"/>
+      <text x="160" y="195" class="small">keeps their notes</text>
+      <text x="282" y="72" class="small">asks for a page</text>
+      <text x="508" y="232" class="small">saves what they send</text>
+      <text x="640" y="288" class="small">you read it</text>
+      <text x="640" y="92" class="small">you sign in</text>
+      <text x="800" y="200" class="small">videos (YouTube)</text>
+    </svg>
+  </div>
+  <table>
+    <tr><th>Stays on the visitor's device</th><td>Blood pressure readings, weights, Heart Book answers, take-home sheets, the daily check-in, a saved video pad.</td></tr>
+    <tr><th>Comes to your drawer</th><td>Messages sent to you, posts on Heart to heart (until you approve them), member codes, meetings and who joined, email addresses for heart notes.</td></tr>
+    <tr><th>Goes to other companies</th><td>YouTube, when a video plays. Facebook, if someone taps a Facebook link. That is all.</td></tr>
+  </table>
+  <p class="care"><b>The sentence to remember:</b> people's private notes stay with them. Only what they choose to send you arrives at your desk.</p>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Your desk</h2>
+  <p>Your desk is at <b>/admin</b>. It is yours alone, behind a password. It has these parts:</p>
+  <table>
+    <tr><th>📥 Inbox</th><td>Messages people sent you. Read one, then mark it done.</td></tr>
+    <tr><th>📅 Meetings</th><td>Make a meeting, paste your Zoom link, copy the link for people, and open the doors when you are ready.</td></tr>
+    <tr><th>💬 Conversation</th><td>Posts waiting for you. Put one up, take it down, delete it, or reply.</td></tr>
+    <tr><th>📰 Events and news</th><td>Announcements and events that show on the site.</td></tr>
+    <tr><th>👥 Members</th><td>Give a coaching member a code for their own page.</td></tr>
+    <tr><th>🎬 The Table</th><td>Add a video or a link to the home page's Table.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Reading a message</h2>
+  <ol class="do">
+    <li>Sign in at <b>/admin</b>.</li>
+    <li>Tap <b>Inbox</b>. Each card shows the name, how to reach the person, and what they wrote.</li>
+    <li>Read it. Answer by phone or email, outside the site.</li>
+    <li>Tap <b>I took care of it</b>. The card is marked done. You can put it back if you need it.</li>
+  </ol>
+  <p class="say">“Nothing I read here is posted anywhere. It is just for me.”</p>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Making a meeting</h2>
+  <ol class="do">
+    <li>At your desk, tap <b>Meetings</b>.</li>
+    <li>Give it a name, like “Family call Sunday”. Add the time if you want.</li>
+    <li>Paste your Zoom link. (Make the Zoom first, as you always do.)</li>
+    <li>Tap <b>Make the meeting</b>. You get a short code and a link.</li>
+    <li>Tap <b>Copy the link</b> and send it to people.</li>
+    <li>When you are ready, tap <b>Open the doors</b>. People put in their name and they are in.</li>
+    <li>When you finish, tap <b>Close the doors</b>.</li>
+  </ol>
+  <p class="care"><b>No account needed.</b> Your guest just taps the link and types a name. If they lose the code, they can call you at 314-774-2636.</p>
+</section>
+
+<section>
+  <h2><span class="num">6</span>A post on Heart to heart</h2>
+  <ol class="do">
+    <li>At your desk, tap <b>Conversation</b>.</li>
+    <li>Read what someone wrote. It says “Waiting for you” until you decide.</li>
+    <li>Tap <b>Put it up</b> to show it, or <b>Delete</b> to remove it for good.</li>
+    <li>You can also write a reply. Tapping <b>Reply and put it up</b> shows both.</li>
+  </ol>
+  <p class="say">“Nothing is public until I say so.”</p>
+</section>
+
+<section>
+  <h2><span class="num">7</span>What is private, always</h2>
+  <table>
+    <tr><th>The drawer</th><td>Messages, posts, members, meetings. Only you, at your desk.</td></tr>
+    <tr><th>Your password</th><td>Kept in a file on your computer, and stored scrambled. Nobody can read it from the site.</td></tr>
+    <tr><th>A watch room</th><td>Nothing is saved. It disappears when everyone leaves or the computer restarts.</td></tr>
+    <tr><th>The preview</th><td>The public copy has no drawer at all. Forms there cannot send. It is only for showing.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Practice sheet <span class="pill">print me</span></h2>
+  <ul class="check">
+    <li>I found the three doors on the home page.</li>
+    <li>I signed in at my desk.</li>
+    <li>I read one message and marked it done.</li>
+    <li>I made a practice meeting and copied its link.</li>
+    <li>I opened its doors, then closed them.</li>
+    <li>I approved one post (or deleted it), and said why.</li>
+    <li>I said out loud: “Nothing is public until I say so.”</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Who to ask</h2>
+  <p><b>KJ</b> made the site and can change anything on it. Call him for anything that looks wrong or new.</p>
+  <p><b>Emergency:</b> if someone is in danger, call <a href="tel:911">911</a> first. The site's Emergency Zone is for learning ahead of time, not instead of help.</p>
+  <p>Your own numbers: <a href="tel:+13147742636">314-774-2636</a> · <a href="mailto:amen_a@sbcglobal.net">amen_a@sbcglobal.net</a></p>
+</section>
+
+</div>
+</main>
+
+<footer><div class="wrap"><p><b>Your Healthy Heart Matters</b> · A course page for Veola Davis, RN · Florissant, Missouri</p><p>This page teaches. It does not diagnose or treat, and it does not replace your doctor. In an emergency, call 911.</p></div></footer>
+</body>
+</html>

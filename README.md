@@ -1,95 +1,168 @@
-# Your Healthy Heart Matters
+# ❤️ Your Healthy Heart Matters
 
-The heart coaching business on its own site. Separate from veoladavis.com and from every KJ site. Not published.
+![A heartbeat line running across a teal field, with Veola's heart logo](assets/heartbeat.gif)
 
-- **Open it:** double-click `Open Your Healthy Heart.command`, or run `npm start`, then http://localhost:8030
-- **See it on a phone:** double-click `Open on my phone.command`, then type the address it shows into a phone on the same Wi-Fi. Home Wi-Fi only: anyone on it could open the site while that window is open.
-- **Veola's desk:** `/admin`. The password is in `data/ADMIN-PASSWORD.txt`.
-- **Test:** `npm test`
-- **Needs:** Node 22.13 or newer. No packages to install, unless you switch on the paid AI (below).
+**Veola Davis, RN's site.** Three parts of her work in one place, with a small course so she can run it herself.
 
-| File | What it holds |
+**🖥️ See it:** https://cornishlikeadam.github.io/your-healthy-heart-matters/ (the public preview)
+
+<a href="https://cornishlikeadam.github.io/your-healthy-heart-matters/"><img src="docs/review/after-1440-home.png" alt="The home page: pink and apricot poster type on teal, with Veola's credential and a free-call button" width="880"></a>
+
+> [!IMPORTANT]
+> This repo is **public for now** (since 22 Dec 2026). The database, the desk password and her filled-in answers never go to GitHub.
+
+---
+
+## 🌸 The three doors
+
+| | Door | What it is |
+|---|---|---|
+| 🌿 | **AMEN-A** | Her ministry, the Empowered Conference, and the only place gifts go |
+| ❤️ | **Your Healthy Heart Matters** | Heart coaching, the Emergency Zone, the blood pressure log, the Heart Book |
+| 💄 | **Beauty consultations** | Her own independent business. No brand named, no shop, no gifts |
+
+One address, one quiet design, three different things. The footer says so on every page.
+
+---
+
+## 🚀 Open it
+
+```sh
+npm start          # http://localhost:8030
+npm test           # 32 checks
+```
+
+- **Her desk:** `/admin`. The password is in `data/ADMIN-PASSWORD.txt`.
+- **On a phone:** `Open on my phone.command`, then type the address it shows. Same Wi-Fi only.
+- **Needs:** Node 22.13 or newer. No packages to install.
+
+---
+
+## 📂 What is where
+
+```
+your-healthy-heart-matters/
+├── server.js            the front desk: answers each address
+├── pages.js             draws every page
+├── content.js           her facts, FAQ, the Heart Book
+├── zone.js              the Emergency Zone (steps + videos)
+├── house.js             the house on the home page
+├── take.js              six take-home sheets
+├── studio.js            video groups
+├── connect.js           what each video connects to
+├── rooms.js             watch rooms (in memory only)
+├── kb.js  brain.js      the heart library + the free Ask helper
+├── db.js                messages, members, posts, meetings
+├── public/              the look, the motion, the browser scripts
+├── docs/
+│   ├── ai101/           the project told the AI 101 way  ← start here
+│   ├── course-for-veola.html  the course for Veola
+│   ├── DESIGN-FIXES.md  the design review, answered
+│   ├── FOR-VEOLA.md     questions only she can answer
+│   ├── RESEARCH.md      a source for every fact
+│   └── review/          before/after screenshots
+├── test/                npm test
+├── tools/
+│   ├── static.mjs       builds the GitHub Pages preview
+│   ├── preview.js       stands in for the server in the preview
+│   └── manifest.mjs     keeps docs/ai101/manifest.json honest
+└── data/                🔒 the database + password (never in Git)
+```
+
+---
+
+## 🎓 For Veola
+
+Open [`docs/course-for-veola.html`](docs/course-for-veola.html) in any browser. Seven short lessons, the map of where information goes, and a practice sheet she can print.
+
+The heart of it:
+
+> “Nothing is public until I say so.”
+
+And the data map in one line: **people's private notes stay on their own devices; only what they send arrives at her desk; YouTube and Facebook see only video and link taps.**
+
+---
+
+## 🧑‍🏫 For KJ: the AI 101 package
+
+[`docs/ai101/`](docs/ai101/00-start-here.md) copies the shape of the AI 101 submissions so the project is explainable the way the class taught:
+
+| File | What it is |
 |---|---|
-| `content.js` | Facts, coaching, FAQ, the Heart Book, her record. Edit words here first. |
-| `zone.js`, `public/zone.js`, `public/zone.css` | The Emergency Zone, and the list of all 45 videos |
-| `studio.js` | Watch together (`/watch`): the video groups and the visit sheet |
-| `public/pad.js` | The video pad: moving, trading places, the ring, Look closer, notes |
-| `connect.js` | What each video connects to: a library topic, a talk topic, moments to jump to, what to watch next |
-| `rooms.js`, `public/company.js` | Watch rooms. People in a room share one pad and talk. Held in memory only. |
-| `house.js`, `public/porch.js`, `public/porch.css` | The house on the home page, the check-in, the breathing guide, the 2,450 dots |
-| `take.js`, `public/take.js`, `public/take/` | Take home: six sheets to type in and print, and their blank PDFs |
-| `public/demo.js` | The practice community at `/demo` |
-| `kb.js` | The heart library (34 topics) and the business facts the helper answers from. Edit here to change what it knows. |
-| `together.js` | Events, videos and links, and the community: topics, house rules, sentence starters, heart dates of the year |
-| `motion.js` | Which words and sentences move on each page, and how. Edit this to move different words. |
-| `brain.js` | The free helper: emergency rules, search, and which action each question leads to |
-| `ai.js` | The paid AI helper. Off by default. |
-| `pages.js` | The pages |
-| `public/dock.js`, `public/dock.css` | The Ask tab, its small browser, and the jobs it does |
-| `public/library.js` | The web of words in the library |
-| `public/fluid.js`, `public/type.js` | Springs, drags, the shared heartbeat, and the stretching headlines |
-| `public/words.js` | Plays the moving words one at a time, and the Pause motion button |
-| `public/site.css`, `public/site.js` | The look, the pulse heart, the running line, the artery, the logs, Read it to me, videos in the page |
-| `tools/questions.py` | Makes Veola's question PDF and reads her answers back |
-| `tools/sheets.mjs` | Makes the blank take-home PDFs again. Run it after changing a sheet, with the site running. |
-| `tools/trial.py` | Optional browser trials |
-| `server.js`, `db.js` | Forms, meetings, conversation, sign-in. Data is in `data/site.db`. |
+| `00-start-here.md` | The goal, the rules, what stays your decision |
+| `01-how-it-is-built.md` | Every file, in plain words |
+| `02-how-it-goes-public.md` | How a program becomes plain files on Pages |
+| `03-where-the-data-goes.md` | The three places information can go |
+| `04-teaching-veola.md` | The six lessons and the rule behind them |
+| `05-the-rust-question.md` | 🦀 The honest answer about a Rust rewrite |
+| `decision-note.md` | Decisions, by whom, and why |
+| `ai-use-log.md` | Running disclosure of AI help |
+| `disclosure.md` | What is public, what is not |
+| `glossary.md` | Every hard word in one sentence |
+| `process-map.canvas` | The same steps as a picture (Obsidian) |
+| `manifest.json` | The logical map + every file's hash |
 
-## Look
-The stethoscope in her logo is one line that draws a heart, so one line runs through the site. Teal, aqua, apricot, pink, berry, ink. No red. Anybody for headlines, Anek for reading. Headlines stretch to fill their line, and each page's headline moves its own way for about seven seconds, then rests. Important words inside paragraphs move too, one at a time, once each. Nothing flashes. Pause motion stops all of it and is remembered on the next page. The Emergency Zone steps never move. Everything sits on thirds. No cards, no shadows.
+The **structure** comes from your class work; the **content** is this project. Your actual submissions stay where they are (`~/Documents/Obsidian Vault/AI_101/`, `~/Downloads/crypto-l2-daily-work/`, `~/Desktop/2025:2026 Universe/AI_101/`) because this repo is public.
 
-## Events and media
-Veola adds events, videos and links at `/admin`. Visitors can say they're coming and save an event to their calendar. Times are Central. With no events yet, the page shows real heart dates of the year, each with its source.
+---
 
-## Heart to heart (the community)
-Anyone can start a conversation or answer one, by topic. **Every post and every answer waits at `/admin` until Veola reads it**, so somebody has to check it often. Questions nobody has answered get their own list. "Ask everybody" puts one question of hers at the top. A post that sounds like an emergency tells the person to call 911 and is marked on her desk. A cookie lets a browser find its own posts; the site keeps only a scrambled copy of it.
+## 🔐 Privacy
 
-## Watch together
-Anybody can make a room at `/watch` and send the code to up to five people. When one person adds, takes away, trades, plays or pauses a video, everybody sees it, and they can talk. Dragging a video to a loose spot or resizing it stays on your own screen. If somebody's line drops, their seat is held for five minutes. **Nobody at the site is watching these rooms.** Nothing said is saved. A room closes three hours after it opens, or five minutes after the last person leaves, or when the server restarts. Chat that sounds like an emergency shows a 911 note. YouTube supplies the videos, so its own rules and ads apply. To turn the rooms off, start the site with `WATCH_ROOMS=0`.
+- `data/` and `docs/answers/` are git-ignored. The database holds real people's messages. Back it up somewhere private.
+- The desk password is stored **scrambled** (a salted hash), not as the password.
+- Watch rooms keep nothing. They end after 3 hours, 5 minutes after the last person leaves, or when the server restarts.
+- The public preview is built from an **empty** database. That is why no real message can appear there.
+- In committed files, health, money, family and other private matters stay general.
 
-## The daily check-in
-One tap a day: steady, tired, worried or proud. The site counts taps for the day and keeps only a scrambled mark for each browser, so a second tap changes the first one instead of adding to it. Every number shown is real.
+---
 
-## Take home
-Six sheets: fridge, blood pressure, medicines, next visit, safer house, and a four-week group guide. What people type stays in their own browser. **Veola should read all six before the site goes live.**
+## 🧪 Check it
 
-## Members
-Veola adds a member at `/admin` and gives them the code. While the site is a test, `/members` also has a "Try it as a test member" button. It disappears, and stops working, when `PUBLIC_SITE=1`. No money moves through this site.
+```sh
+npm test                 # all 32
+node tools/static.mjs    # build the preview into dist/
+node tools/manifest.mjs  # refresh docs/ai101/manifest.json
+```
 
-## Switching on the paid AI
-Off by default: answers come from `kb.js` and cost nothing. This spends real money, so decide first.
-1. `npm install`
-2. Sign in with `ant auth login`, or set `ANTHROPIC_API_KEY` on the server. Never put a key in these files.
-3. Start with `AI_LIVE=1`. `AI_DAILY_MAX` caps paid questions a day (150). `AI_MODEL` picks the model (default `claude-opus-5-5`; `claude-haiku-5-5` costs far less).
+---
 
-Emergencies and medicine changes are still answered by the site's own rules and never sent. If the AI fails or the cap is reached, the free helper answers. The AI can only offer a button; the visitor has to tap it.
+## 📣 Publish the preview
 
-## Before it goes live
-1. Veola fills in `docs/Questions-for-Veola.pdf` (see `docs/FOR-VEOLA.md`).
-2. A nurse (she is one) reads every step in the Emergency Zone against its source.
+The preview lives on the `gh-pages` branch. GitHub Pages serves it.
+
+```sh
+node tools/static.mjs
+# copy dist/ into a gh-pages worktree, commit, push
+```
+
+---
+
+## 🤖 AI use
+
+Every AI tool used on this project is listed in [`docs/ai101/ai-use-log.md`](docs/ai101/ai-use-log.md). AI does not decide what gets published, what is sent in Veola's name, or any medical wording. Veola, a nurse, reads that.
+
+---
+
+## 🦀 Rust?
+
+KJ asked if the site could be rewritten in Rust and stay the same. The short answer: the visitor would see no change, it is a real multi-step project, Rust is not installed on this Mac, and it cannot honestly make GitHub show "HTML only". Read [`docs/ai101/05-the-rust-question.md`](docs/ai101/05-the-rust-question.md) for the plan and the trade-offs.
+
+---
+
+## 🌐 Before it goes live for real
+
+1. Veola answers [`docs/FOR-VEOLA.md`](docs/FOR-VEOLA.md).
+2. A nurse (she is one) reads every Emergency Zone step against its source.
 3. Choose a host that runs Node and keeps a disk. Back up `data/`.
 4. Set `PUBLIC_SITE=1`, `HOST=0.0.0.0`, `ADMIN_PASSWORD`, and `TRUST_PROXY=1` only behind a proxy.
 5. Point yourhealthyheartmatters.com at it. The first site's addresses already forward. If this goes live, change the Veola Davis site so it stops claiming that domain.
 
-## Not built
-Email alerts for new messages, sending the newsletter (the list exports as CSV), and online payment.
+**Not built:** email alerts for new messages, sending the newsletter (the list exports as CSV), online payment.
 
-## The public preview (GitHub Pages)
+**Restore from GitHub:** clone the repo, `npm test`, `npm start`. A fresh checkout makes a new database and a new desk password. Real records stay outside Git.
 
-`node tools/static.mjs` builds every page into `dist/` as plain files, for the public preview at https://cornishlikeadam.github.io/your-healthy-heart-matters/. It runs the real site against a fresh empty database, so no message, member, meeting or password can end up in it. `tools/preview.js` stands in for the server in the browser: the free Ask helper, the daily check-in, the blood pressure and weight logs, the take-home sheets and the video pad all work; forms say plainly that they can’t send, and watch rooms explain that they need the live site. The practice community at `/demo/` is included there. The desk, messages, meetings and watch rooms stay on the real site only. To publish a new preview: build, then copy `dist/` to the `gh-pages` branch.
+For a host: one persistent Node service behind HTTPS, `npm start`, the host's `PORT`, a writable `DATA_DIR`, and the admin password as a secret.
 
-## Try the community
+---
 
-Open [the rehearsal](http://localhost:8030/demo) after starting the site. Switch between Forum, Chat, Events and News. Try replying to Mae, asking about a friend in chat, changing an RSVP or opening the cookbook story. The fictional activity runs in the page and clears on reload. No sample accounts or messages are inserted in SQLite. The demo and its navigation disappear with `PUBLIC_SITE=1`.
-
-The real forum supports Active, Newest, Most replies, unanswered and topic views, direct replies and browser-local saves. The saved filter applies to the current list. The group chat on the demo page is a simulation. Talking in a watch room is real. The desk’s News section publishes real announcements to Events & news and shows the latest headline on the home page.
-
-See [the 18-feature review](docs/FEATURE-CHECK.md) for trial coverage and remaining checks.
-
-## Restore from GitHub
-
-Clone the private repository, enter its directory, run `npm test`, then `npm start`. The default local site and practice examples require no network services. A fresh checkout creates a new database and desk password. GitHub contains code and examples only. Real submissions, published updates, events, credentials and filled PDFs stay outside Git.
-
-For a new host use one persistent Node service behind HTTPS. Set the start command to `npm start`, use the host's assigned `PORT` and mount a writable permanent volume at `DATA_DIR` (for example `/var/lib/yhhm`). Set the public flags listed above and supply the admin password through the host's secret settings. Keep the public database separate from testing. To move existing records, stop writes and copy the entire private data directory securely, or use a consistent SQLite backup. Never commit it. Verify that records survive a restart. Review the hard-coded domain in pages.js and server.js if the domain changes.
-
-The launch checklist above still applies. The local preview started with launchctl on this Mac can be stopped with `launchctl remove local.yhhm.preview8030`. The normal launchers work independently.
+<p align="center"><sub>Made in <a href="https://t3.codes">T3 Code</a> · with ❤️ for Lady Vee</sub></p>

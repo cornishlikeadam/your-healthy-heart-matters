@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-12-23T01:44:08.007Z",
+  "project": "Your Healthy Heart Matters",
+  "status": "human_completion_required",
+  "logical_file_map": {
+    "00-start-here.md": {
+      "file": "00-start-here.md",
+      "what": "The goal, the rules, and where the AI 101 originals live"
+    },
+    "01-how-it-is-built.md": {
+      "file": "01-how-it-is-built.md",
+      "what": "The files and how a page is made"
+    },
+    "02-how-it-goes-public.md": {
+      "file": "02-how-it-goes-public.md",
+      "what": "How the program becomes plain files on GitHub Pages"
+    },
+    "03-where-the-data-goes.md": {
+      "file": "03-where-the-data-goes.md",
+      "what": "The three places information can go"
+    },
+    "04-teaching-veola.md": {
+      "file": "04-teaching-veola.md",
+      "what": "The six lessons"
+    },
+    "05-the-rust-question.md": {
+      "file": "05-the-rust-question.md",
+      "what": "The honest answer about rewriting in Rust"
+    },
+    "decision-note.md": {
+      "file": "decision-note.md",
+      "what": "Decisions made, by whom, and why"
+    },
+    "ai-use-log.md": {
+      "file": "ai-use-log.md",
+      "what": "Running disclosure of AI help"
+    },
+    "disclosure.md": {
+      "file": "disclosure.md",
+      "what": "What is public, what is not, who to ask"
+    },
+    "glossary.md": {
+      "file": "glossary.md",
+      "what": "Every hard word in one sentence"
+    },
+    "process-map.canvas": {
+      "file": "process-map.canvas",
+      "what": "The same steps as a picture (Obsidian)"
+    },
+    "course-for-veola.html": {
+      "file": "../course-for-veola.html",
+      "what": "The course for Veola, with the data map"
+    }
+  },
+  "human_pending": [
+    "Veola reads the course",
+    "Veola answers docs/FOR-VEOLA.md",
+    "KJ decides on the Rust question",
+    "A nurse reads every Emergency Zone step"
+  ],
+  "files": [
+    {
+      "path": "docs/ai101/00-start-here.md",
+      "bytes": 3054,
+      "sha256": "64a7abc7af29a5c80b45da1c98b259e28ddd8f7bdd5cb7e3690ea2fe20a73d2e"
+    },
+    {
+      "path": "docs/ai101/01-how-it-is-built.md",
+      "bytes": 2722,
+      "sha256": "0d0dd26fd4f880b6234d7bfb2cd3d9efc3d48cdbd59e91117a94c9f7fab741c2"
+    },
+    {
+      "path": "docs/ai101/02-how-it-goes-public.md",
+      "bytes": 2800,
+      "sha256": "e5f1dc98f793708c06e5718e82763188b23e995571bbbf1943970570449ef3d1"
+    },
+    {
+      "path": "docs/ai101/03-where-the-data-goes.md",
+      "bytes": 3106,
+      "sha256": "28c0f852f772fe5593f344646c96d19407cf2d03866449ee0a780fd4dc6b1b38"
+    },
+    {
+      "path": "docs/ai101/04-teaching-veola.md",
+      "bytes": 1569,
+      "sha256": "3bee5a4fe09a91222e30ac4a32b22e9bcb88911badafa8934ec60a0a37223ead"
+    },
+    {
+      "path": "docs/ai101/05-the-rust-question.md",
+      "bytes": 2716,
+      "sha256": "dee4b49544e248cf8f5c7b84d542212f483058f9927cce3ac393bb8b985bdca7"
+    },
+    {
+      "path": "docs/ai101/ai-use-log.md",
+      "bytes": 1087,
+      "sha256": "64ff978d4ca6c4baf8f8d066e07381fc843957610df112bb487d64ce0e171636"
+    },
+    {
+      "path": "docs/ai101/decision-note.md",
+      "bytes": 1643,
+      "sha256": "d75069d72104f10ebd3aaa0c437fab077bea2718d78a724e5c2babf11724eb1a"
+    },
+    {
+      "path": "docs/ai101/disclosure.md",
+      "bytes": 972,
+      "sha256": "5e29122223d6ac3b704ebc6819c5bd19e1a8982e36dd0d098f57402cf86ad327"
+    },
+    {
+      "path": "docs/ai101/glossary.md",
+      "bytes": 1627,
+      "sha256": "5298090f8e2f50d805c1e47df5c78d937c58e09b0653a0878f4e92482915b567"
+    },
+    {
+      "path": "docs/ai101/process-map.canvas",
+      "bytes": 2122,
+      "sha256": "db285e71d3374346e8705b4e233346729cf245d6faa03d7bc6a5215a44aba210"
+    },
+    {
+      "path": "docs/course-for-veola.html",
+      "bytes": 15104,
+      "sha256": "e7d3b06e38499a4f104842449994b92d917f10b165bd36ad5d78025ab5babc50"
+    }
+  ]
+}
