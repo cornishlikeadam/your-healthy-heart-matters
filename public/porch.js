@@ -43,7 +43,7 @@ if (day) {
 /* One dot for each person she has coached: 2,450 of them. They walk in, make a heart, and beat with the page. */
 const cv = $('#dots');
 if (cv) {
-  const N = 2450, g = cv.getContext('2d'), css = getComputedStyle(document.documentElement), C = ['--apricot', '--pink', '--aqua', '--white'].map(k => css.getPropertyValue(k).trim()), say = $('#dotsay'), btn = $$('[data-dots]'), P = Array.from({ length: N }, (_, i) => ({ i, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, w: Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1 })).map(p => ({ ...p, c: p.w < .5 ? 0 : p.w < .78 ? 1 : 2 }));
+  const N = 2450, g = cv.getContext('2d'), css = getComputedStyle(document.documentElement), C = ['--pink', '--white', '--grey', '--white'].map(k => css.getPropertyValue(k).trim()), say = $('#dotsay'), btn = $$('[data-dots]'), P = Array.from({ length: N }, (_, i) => ({ i, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, w: Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1 })).map(p => ({ ...p, c: p.w < .5 ? 0 : p.w < .78 ? 1 : 2 }));
   let W = 0, H = 0, R = 3, mode = 'heart', on = false, id = 0, beat = 0, mx = -1e4, my = -1e4, open = [0, 0], born = false;
   const inside = (x, y) => { const a = x * x + y * y - 1; return a * a * a - x * x * y * y * y <= 0; };
   const place = () => {

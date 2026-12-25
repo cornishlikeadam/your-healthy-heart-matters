@@ -42,7 +42,7 @@ There is no framework, no bundler and no build step on the real site. What you w
 
 ## The look
 
-One line runs through everything, because her logo's stethoscope is one line that draws a heart. Teal, aqua, apricot, pink, berry, ink. **No red.** Anybody for headlines, Anek for reading. Headlines stretch to fill their line, and important words move once, slowly, then rest.
+One line runs through everything, because her logo's stethoscope is one line that draws a heart. Red, black and white, with a small amount of medical blue for sources and the top blood-pressure line. Anybody for headlines, Anek for reading. Headlines stretch to fill their line, and important words move once, slowly, then rest.
 
 ## The rules that keep it honest
 
