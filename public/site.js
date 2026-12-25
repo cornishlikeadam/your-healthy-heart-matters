@@ -79,10 +79,10 @@ if (cv) {
   const edge = (f, s) => { for (let i = 0; i <= 90; i++) { const x = s > 0 ? i / 90 : 1 - i / 90; g.lineTo(x * W, H / 2 - s * f(x)); } };
   const draw = () => {
     g.clearRect(0, 0, W, H); const wall = H * (mode === 'pressure' ? .075 : .05);
-    g.fillStyle = '#a9ecdf'; g.beginPath(); edge(x => half(x) + wall, 1); edge(x => half(x) + wall, -1); g.fill();
-    g.fillStyle = '#ffe3a8'; g.beginPath(); edge(half, 1); edge(half, -1); g.fill();
-    g.fillStyle = '#06282d'; g.beginPath(); edge(open, 1); edge(open, -1); g.fill();
-    g.fillStyle = '#ffb489'; for (const c of cells) { const r = H * .026 * c.r, y = H / 2 + c.y * Math.max(2, open(c.x) - r * 1.5); g.beginPath(); g.ellipse(c.x * W, y, r * 1.35, r * (.55 + .4 * Math.abs(Math.sin(c.a))), c.a * .3, 0, 7); g.fill(); }
+    g.fillStyle = '#f2f2f2'; g.beginPath(); edge(x => half(x) + wall, 1); edge(x => half(x) + wall, -1); g.fill();
+    g.fillStyle = '#e10600'; g.beginPath(); edge(half, 1); edge(half, -1); g.fill();
+    g.fillStyle = '#111111'; g.beginPath(); edge(open, 1); edge(open, -1); g.fill();
+    g.fillStyle = '#ff3131'; for (const c of cells) { const r = H * .026 * c.r, y = H / 2 + c.y * Math.max(2, open(c.x) - r * 1.5); g.beginPath(); g.ellipse(c.x * W, y, r * 1.35, r * (.55 + .4 * Math.abs(Math.sin(c.a))), c.a * .3, 0, 7); g.fill(); }
   };
   const frame = ts => {
     raf = 0; const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; t += dt; for (const k in now) now[k] += (M[mode][k] - now[k]) * .05; block += ((mode === 'plaque' ? slide.value / 100 : 0) - block) * .06; beat = (beat + dt * now.bpm / 60) % 8;
@@ -124,7 +124,7 @@ if (bp) {
     const last = log.slice(-10), box = $('#chart'); box.replaceChildren(); $('#logacts').hidden = !log.length;
     $('#booklog').replaceChildren(...(log.length ? log.slice(-3).reverse().map(r => el('li', { textContent: `${r.s}/${r.d}` })) : [el('li', { textContent: 'Nothing yet' })]));
     if (!log.length) return;
-    if (last.length > 1) { const X = i => 10 + i * 280 / (last.length - 1), Y = n => 150 - (Math.min(200, Math.max(40, n)) - 40) * .85, path = k => last.map((r, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(r[k])}`).join(''); box.innerHTML = `<svg viewBox="0 0 300 160" role="img" aria-label="Your last ${last.length} readings"><path d="${path('s')}" fill="none" stroke="#005057" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="${path('d')}" fill="none" stroke="#b0447c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`; box.append(el('p', { className: 'fine', textContent: 'Teal is the top number, pink is the bottom.' })); }
+    if (last.length > 1) { const X = i => 10 + i * 280 / (last.length - 1), Y = n => 150 - (Math.min(200, Math.max(40, n)) - 40) * .85, path = k => last.map((r, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(r[k])}`).join(''); box.innerHTML = `<svg viewBox="0 0 300 160" role="img" aria-label="Your last ${last.length} readings"><path d="${path('s')}" fill="none" stroke="#111111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="${path('d')}" fill="none" stroke="#e10600" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`; box.append(el('p', { className: 'fine', textContent: 'Black is the top number, red is the bottom.' })); }
     box.append(el('ol', {}, ...last.slice(-5).reverse().map(r => el('li', {}, el('b', { textContent: `${r.s}/${r.d}` }), new Date(r.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })))));
   };
   bp.onsubmit = e => { e.preventDefault(); const s = +$('#sys').value, d = +$('#dia').value; if (s <= d) { $('#bpsaid').textContent = 'The top number should be the bigger one. Check your cuff and try again.'; return; } const [n, t] = read(s, d); $('#bpsaid').replaceChildren(el('b', { textContent: n + '. ' }), t); log.push({ s, d, t: Date.now() }); log = log.slice(-200); store.set(KEY, log); show(); };

@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw
 from math import sin, pi
 
 W, H = 900, 240
-TEAL, PINK, APRICOT = (0, 80, 87), (255, 158, 203), (255, 180, 137)
+TEAL, PINK, APRICOT = (17, 17, 17), (255, 49, 49), (255, 255, 255)
 BASE = 150
 
 def beat(b):

@@ -1,12 +1,12 @@
 # ❤️ Your Healthy Heart Matters
 
-![A heartbeat line running across a teal field, with Veola's heart logo](assets/heartbeat.gif)
+![A red heartbeat line running across a black field, with Veola's heart logo](assets/heartbeat.gif)
 
 **Veola Davis, RN's site.** Three parts of her work in one place, with a small course so she can run it herself.
 
 **🖥️ See it:** https://cornishlikeadam.github.io/your-healthy-heart-matters/ (the public preview)
 
-<a href="https://cornishlikeadam.github.io/your-healthy-heart-matters/"><img src="docs/review/after-1440-home.png" alt="The home page: pink and apricot poster type on teal, with Veola's credential and a free-call button" width="880"></a>
+<a href="https://cornishlikeadam.github.io/your-healthy-heart-matters/"><img src="docs/review/red-1440-home.png" alt="The home page in red, black and white: red poster type on black, Veola's credential, and a red free-call button" width="880"></a>
 
 > [!IMPORTANT]
 > This repo is **public for now** (since 22 Dec 2026). The database, the desk password and her filled-in answers never go to GitHub.
