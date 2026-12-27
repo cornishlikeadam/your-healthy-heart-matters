@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 
-const dir = process.env.DATA_DIR || new URL('./data/', import.meta.url).pathname;
+export const dir = process.env.DATA_DIR || new URL('./data/', import.meta.url).pathname;
 mkdirSync(dir, { recursive: true });
 export const db = new DatabaseSync(`${dir}/site.db`);
 db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;
@@ -26,7 +26,11 @@ const sha = s => createHash('sha256').update(s).digest('hex');
 const hashPw = (pw, salt) => scryptSync(pw, salt, 64);
 export function setPassword(pw) { const salt = randomBytes(16).toString('hex'); setSetting('admin', salt + ':' + hashPw(pw, salt).toString('hex')); run('DELETE FROM session'); }
 export function checkPassword(pw) { const [salt, h] = (setting('admin') || ':').split(':'); return !!h && timingSafeEqual(hashPw(pw, salt), Buffer.from(h, 'hex')); }
-if (process.env.ADMIN_PASSWORD) { if (!checkPassword(process.env.ADMIN_PASSWORD)) setPassword(process.env.ADMIN_PASSWORD); }
+// A host sets the first password. Once used, it steps aside: a password she picks on her desk outlives a restart. A new value here resets it.
+if (process.env.ADMIN_PASSWORD) {
+  const pw = process.env.ADMIN_PASSWORD, [salt, h] = (setting('admin-env') || ':').split(':'), used = !!h && timingSafeEqual(hashPw(pw, salt), Buffer.from(h, 'hex'));
+  if (!used) { if (!checkPassword(pw)) setPassword(pw); const s = randomBytes(16).toString('hex'); setSetting('admin-env', s + ':' + hashPw(pw, s).toString('hex')); }
+}
 else if (!setting('admin')) { const pw = randomBytes(9).toString('base64url'); setPassword(pw); writeFileSync(`${dir}/ADMIN-PASSWORD.txt`, pw + '\n', { mode: 0o600 }); console.log('Admin password saved in data/ADMIN-PASSWORD.txt'); }
 
 export function newSession() { const t = randomBytes(32).toString('base64url'); run('DELETE FROM session WHERE expires<?', Date.now()); run('INSERT INTO session VALUES(?,?)', sha(t), Date.now() + 12 * 3600e3); return t; }

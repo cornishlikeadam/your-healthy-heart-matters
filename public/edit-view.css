@@ -1,0 +1,9 @@
+/* Only inside the editor's frame: shows what can be changed. */
+/* Every edit reloads the frame. No cross-fade: it would flicker. */
+@view-transition{navigation:none}
+html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}
+main [hidden]:not([data-off]):not(input):not(.trap){display:block!important}
+[data-w]{cursor:text}[data-kind=pic]{cursor:pointer}[data-w]:hover{outline:2px dashed #1f6fd6;outline-offset:3px}[data-w].picked{outline:3px solid #1f6fd6;outline-offset:3px}
+[data-w]:empty::before{content:"(empty)";opacity:.6;font-weight:400}[data-locked],[data-locked]:hover{outline:0;cursor:not-allowed}
+[data-off]{display:block!important;opacity:.4;max-height:220px;overflow:hidden;position:relative}[data-off]::after{content:"Hidden from visitors";position:absolute;left:20px;top:12px;background:#111;color:#fff;font:700 18px/1.3 sans-serif;padding:6px 12px}
+.sel{outline:4px solid #1f6fd6!important;outline-offset:-4px}

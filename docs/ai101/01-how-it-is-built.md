@@ -54,5 +54,5 @@ One line runs through everything, because her logo's stethoscope is one line tha
 
 ```sh
 npm start     # then open http://localhost:8030
-npm test      # 32 checks
+npm test
 ```

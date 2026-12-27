@@ -1,41 +1,36 @@
 # The domain: yourhealthyheartmatters.com
 
-Goal: the public preview (GitHub Pages) answers at **https://yourhealthyheartmatters.com**.
+The public copy of the site (GitHub Pages) is set to answer at **yourhealthyheartmatters.com**. The new address takes time to spread. Until it does, some people still get the old host.
 
-GoDaddy is the registrar. KJ signs in; nothing here needs Veola's password shared with anyone.
+GoDaddy is the registrar. Until December 27, 2026 the name servers were Namecheap's (`dns1` and `dns2.namecheaphosting.com`), so records typed at GoDaddy did nothing. That day KJ approved the switch and they became GoDaddy's: `ns49.domaincontrol.com` and `ns50.domaincontrol.com`. Records are now edited at GoDaddy, under DNS for the domain.
 
-## Records to enter at GoDaddy (DNS for yourhealthyheartmatters.com)
+## What is set at GoDaddy now
 
-GitHub Pages' current addresses. Keep the four apex A records and the www CNAME:
-
-| Type | Name (host) | Value | TTL |
+| Type | Name | Value | For |
 |---|---|---|---|
-| A | @ | 185.199.108.153 | 1 hour (3600) |
-| A | @ | 185.199.109.153 | 1 hour (3600) |
-| A | @ | 185.199.110.153 | 1 hour (3600) |
-| A | @ | 185.199.111.153 | 1 hour (3600) |
-| CNAME | www | cornishlikeadam.github.io | 1 hour (3600) |
+| A | @ | 185.199.108.153, .109.153, .110.153, .111.153 (four records) | The website |
+| CNAME | www | cornishlikeadam.github.io | The website |
+| MX | @ | yourhealthyheartmatters-com.mail.protection.outlook.com, priority 0 | Email (Microsoft) |
+| TXT | @ | the NETORG line and the `v=spf1` line | Email |
+| TXT | default._domainkey | the DKIM key | Email |
+| A | autodiscover, autoconfig, mail, webmail, cpanel, webdisk, cpcontacts, cpcalendars, whm, ftp | 162.0.235.232 | The old Namecheap host |
+| SRV | _autodiscover, _caldavs, _carddavs (all `._tcp`) | as before | The old Namecheap host |
 
-Rules:
+**Never delete the MX or TXT records.** They carry the email for @yourhealthyheartmatters.com.
 
-- **Delete** any other `@` A record (old hosting, parking, or a GoDaddy default) — two different apex targets will fight.
-- **Keep** any existing MX/TXT records for email. Only the `@` A records and the `www` CNAME change.
-- If a `www` record of another type exists, delete it first (a name can only have one type).
-- Save. Propagation is usually minutes, sometimes a few hours.
+Two records GoDaddy added by itself were removed: its "Parked" A record, which fights the website, and a `_dmarc` quarantine rule, which was not there before and could have sent real mail to spam.
 
-## Repo side (done by the build)
+## Going back
 
-- `tools/static.mjs` writes `dist/CNAME` containing `yourhealthyheartmatters.com`.
-- The `gh-pages` branch is the published copy. GitHub Pages picks the domain up from the CNAME file.
-- Links in the preview are relative, so the site works at the root of the domain and under github.io alike.
+Change the name servers at GoDaddy back to `dns1.namecheaphosting.com` and `dns2.namecheaphosting.com`. Every old record is listed in `docs/dns-before-2026-12-27.txt`.
 
-## After DNS saves
+## The lock (HTTPS)
 
-1. Wait for the Pages build to finish (`built`), then open https://yourhealthyheartmatters.com/ .
-2. If it shows a certificate warning, wait: GitHub issues the HTTPS certificate once DNS resolves, then turn on **Enforce HTTPS** in the repo's Pages settings.
-3. Check: home page, `/emergency/`, and that `www.yourhealthyheartmatters.com` redirects to the main domain.
+GitHub makes the certificate by itself after the new address has spread, which can take up to two days. Then turn on **Enforce HTTPS** in the repo's Pages settings. Until then a browser may warn about the certificate.
 
-## What this does not do
+## Repo side
 
-- The real site (Veola's desk, messages, meetings, watch rooms) still runs locally on `node server.js`. The domain serves the preview.
-- If the domain later points at a real Node host instead, remove the CNAME file from `gh-pages` so GitHub stops claiming the domain.
+- `tools/static.mjs` writes `dist/CNAME`. The `gh-pages` branch is the published copy.
+- Links are relative, so the copy works at the domain and under github.io. The “page isn’t here” page is told where the site starts, because a wrong address can be any number of folders deep. If the repo gets a new name, change the folder name in `tools/static.mjs` too.
+- The desk, messages, meetings and watch rooms need `node server.js`. The public copy does not have them. Its `/admin/` page says so and has no password box.
+- If the domain later points at a real Node host, remove the CNAME file from `gh-pages`.

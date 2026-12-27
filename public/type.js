@@ -5,4 +5,4 @@ const TRACK = -.022; // letters sit close, like cut paper
 export const wide = (c, s) => { const [a, b] = W[c] || W.n; return (a + (b - a) * (s - 50) / 100) / 1000 + TRACK; };
 const esc = c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c;
 // lines: [[text, stretch 50 to 150], ...]
-export const poster = (lines, tag = 'h1', cls = '') => `<${tag} class="poster ${cls}"><span class="vh">${lines.map(l => esc(l[0])).join(' ')}</span>${lines.map(([t, s]) => `<span class="pl" aria-hidden="true" style="--k:${(100 / [...t].reduce((n, c) => n + wide(c, s), 0)).toFixed(3)};font-stretch:${s}%">${[...t].map(c => `<i>${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('')}</span>`).join('')}</${tag}>`;
+export const poster = (lines, tag = 'h1', cls = '') => `<${tag} class="poster ${cls}"><span class="vh">${lines.map(l => [...l[0]].map(esc).join('')).join(' ')}</span>${lines.map(([t, s]) => `<span class="pl" aria-hidden="true" style="--k:${(100 / [...t].reduce((n, c) => n + wide(c, s), 0)).toFixed(3)};font-stretch:${s}%">${[...t].map(c => `<i>${c === ' ' ? '&nbsp;' : esc(c)}</i>`).join('')}</span>`).join('')}</${tag}>`;

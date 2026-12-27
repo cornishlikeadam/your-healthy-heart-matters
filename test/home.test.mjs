@@ -28,7 +28,7 @@ test('two people can share a room, and nothing they say is saved', async () => {
   const sam = await room({ do: 'join', name: 'Sam', code: rose.code.toLowerCase() }), b = await listen(sam.key); const hi = await b.until(/event: hello/); assert.ok(hi.includes(v) && !hi.includes('bad id'));
   await room({ do: 'say', key: sam.key, data: 'my chest hurts <b>' }); await a.until(/event: say\ndata: .*my chest hurts <b>.*"alarm":true/); await room({ do: 'pad', key: rose.key, data: JSON.stringify([w]) }); await b.until(new RegExp(`event: pad\\ndata: .*${w}`));
   await room({ do: 'leave', key: sam.key }); await a.until(/"left":"Sam"/); assert.equal((await room({ do: 'say', key: sam.key, data: 'x' })).status, 410); a.end(); b.end();
-  for (const p of readdirSync(process.env.DATA_DIR)) assert.ok(!readFileSync(process.env.DATA_DIR + '/' + p).includes('my chest hurts'), p);
+  for (const p of readdirSync(process.env.DATA_DIR).filter(f => f !== 'media')) assert.ok(!readFileSync(process.env.DATA_DIR + '/' + p).includes('my chest hurts'), p);
 });
 test('rooms hold six, need a name, and refuse a wrong code', async () => {
   assert.equal((await room({ do: 'open', name: '' })).status, 400); assert.equal((await room({ do: 'join', name: 'X', code: 'ZZZZZZ' })).status, 404); const r = await room({ do: 'open', name: 'One' }); for (let i = 2; i < 7; i++) assert.ok((await room({ do: 'join', name: 'P' + i, code: r.code })).key);

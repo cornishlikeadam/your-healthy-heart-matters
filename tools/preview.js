@@ -5,11 +5,13 @@
   const ROOT = new URL('.', here).pathname.replace(/\/$/, '');
   window.__PREVIEW_ROOT = ROOT;
 
-  // Links a script builds by hand ("/library") keep working under any address.
-  addEventListener('click', e => {
+  // Links a script builds by hand ("/library") keep working under any address. The link itself is mended, so opening one in a new tab works too.
+  // On the 404 page, "#main" has to mean this page and not the front one.
+  for (const press of ['click', 'auxclick', 'contextmenu']) addEventListener(press, e => {
     const a = e.target.closest?.('a[href]'); if (!a) return;
     const href = a.getAttribute('href');
-    if (href.startsWith('/') && !href.startsWith('//')) { e.preventDefault(); location.href = ROOT + href; }
+    if (href.startsWith('#') && document.querySelector('base')) a.setAttribute('href', location.pathname + location.search + href);
+    else if (ROOT && href.startsWith('/') && !href.startsWith('//') && !href.startsWith(ROOT + '/')) a.setAttribute('href', ROOT + href);
   }, true);
 
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
@@ -39,7 +41,7 @@
     const body = init.body instanceof URLSearchParams ? init.body : new URLSearchParams(init.body || '');
     if (path === '/ask') return json(await helper((body.get('q') || '').slice(0, 500)));
     if (path === '/today') return json(tap((body.get('mood') || '').slice(0, 20)));
-    if (path === '/watch/room') return json({ error: 'Watch rooms need the live site: they hold everybody in one place at one time. In this preview you can still build a video pad.' }, 400);
+    if (path === '/watch/room') return json({ error: 'Watch rooms aren’t open yet. You can still build a video pad and watch on your own.' }, 400);
     if (init.method === 'POST') return { ok: false, url: '' }; // the dock says what to do instead
     return realFetch(input, init);
   };
@@ -50,17 +52,36 @@
     close() { this.readyState = 2; }
   };
 
-  // Forms that would talk to the server say so plainly, and offer the two ways that work.
+  // A note to Veola opens in the visitor's own email, already written, because this copy has no server to carry it.
+  const LETTERS = { '/call': 'I’d like a free call', '/contact': 'A note from your website', '/subscribe': 'Please send me heart notes' };
+  const NAMES = { pick: 'I’d like help with', name: 'My name', contact: 'Reach me at', message: 'My note', email: 'My email' };
+  const letter = f => {
+    const to = new URL(f.getAttribute('action'), document.baseURI).pathname.slice(ROOT.length), subject = LETTERS[to]; if (!subject) return '';
+    const data = new FormData(f), lines = Object.entries(NAMES).map(([k, t]) => [t, data.getAll(k).map(v => String(v).trim()).filter(Boolean).join(', ')]).filter(x => x[1]).map(x => x.join(': '));
+    return 'mailto:amen_a@sbcglobal.net?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+  };
+  // Say it before anybody types, not after.
+  const PHONE = '<a href="tel:+13147742636">314-774-2636</a>';
+  document.querySelectorAll('form[method="post"]').forEach(f => {
+    const to = new URL(f.getAttribute('action'), document.baseURI).pathname.slice(ROOT.length); if (to === '/today') return;
+    const p = document.createElement('p'); p.className = 'fine';
+    p.innerHTML = LETTERS[to] ? `The button opens your email with this filled in. Press send there. Or call ${PHONE}.` : `This part isn’t open yet. To reach Veola, call ${PHONE}.`;
+    f.prepend(p);
+  });
+
+  // Every other form says plainly that it isn't open, and offers the two ways that work.
   addEventListener('submit', e => {
     const f = e.target;
     if (!(f instanceof HTMLFormElement) || (f.getAttribute('method') || 'get').toLowerCase() !== 'post') return;
+    if (new URL(f.getAttribute('action'), document.baseURI).pathname === ROOT + '/today') return; // the check-in works here: tap() counts it
     e.preventDefault(); e.stopPropagation();
+    const mail = letter(f); if (mail) location.href = mail;
     let note = f.nextElementSibling;
     if (!note || !note.classList.contains('previewnote')) {
       note = document.createElement('p');
       note.className = 'said previewnote';
       note.setAttribute('role', 'status');
-      note.innerHTML = 'This is the preview copy, so this form can’t send yet. Call <a href="tel:+13147742636">314-774-2636</a> or write <a href="mailto:amen_a@sbcglobal.net">amen_a@sbcglobal.net</a>.';
+      note.innerHTML = (mail ? 'Your email should be open now, with your note in it. Press send there. If it didn’t open, call' : 'This part isn’t open yet. Call') + ' <a href="tel:+13147742636">314-774-2636</a> or write <a href="mailto:amen_a@sbcglobal.net">amen_a@sbcglobal.net</a>.';
       f.after(note);
     }
     note.scrollIntoView({ block: 'nearest' });

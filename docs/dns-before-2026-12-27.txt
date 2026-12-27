@@ -1,0 +1,22 @@
+@	A	1200	162.0.235.232
+@	NS	21600	dns1.namecheaphosting.com.
+@	NS	21600	dns2.namecheaphosting.com.
+@	MX	1200	0 yourhealthyheartmatters-com.mail.protection.outlook.com.
+@	TXT	1200	NETORGFT11502953.onmicrosoft.com
+@	TXT	1200	v=spf1 +a +mx +ip4:162.0.235.223 +ip4:162.0.235.228 include:spf.web-hosting.com +ip4:162.0.235.232 ~all
+default._domainkey	TXT	1200	v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1WYL261Ej1qPKgkjACChs1bBUPMgjqYRgTyWkI6YyrrnWiGYXbrkI5+u9ktSoHl64ooAHoTKiKRf9d9r8/3TyX0BgOzfJ9WJ18jG+AsQNMui/GXptPKAL2Wi9nfO1sF6MsiSEiSFI3RN8fEVvwGgh9uvKafd9JKZKw9bDB6FpAgyEMNaMk1BHPIi+8blG00pDj10zYHWDxUeNkkgEXPGjhrgL09fO+xG+vJ7CDEs1Y/9s/Xj5fdcJWVj8kNzP+UoTOKBZKIFQUkDzSeDVcdTJix8+Mdw03xd9VpV4rnxAOgZqRFiFCc9Q1Kdqxj0PnvWf74HdVUeCaRWUsu3TPotWQIDAQAB;
+_autodiscover._tcp	SRV	1200	0 0 443 cpanelemaildiscovery.cpanel.net.
+_caldavs._tcp	SRV	1200	0 0 2080 premium158.web-hosting.com.
+_carddavs._tcp	SRV	1200	0 0 2080 premium158.web-hosting.com.
+www	CNAME	1200	yourhealthyheartmatters.com.
+www	A	1200	162.0.235.232
+autodiscover	A	1200	162.0.235.232
+autoconfig	A	1200	162.0.235.232
+mail	A	1200	162.0.235.232
+webmail	A	1200	162.0.235.232
+cpanel	A	1200	162.0.235.232
+webdisk	A	1200	162.0.235.232
+cpcontacts	A	1200	162.0.235.232
+cpcalendars	A	1200	162.0.235.232
+whm	A	1200	162.0.235.232
+ftp	A	1200	162.0.235.232

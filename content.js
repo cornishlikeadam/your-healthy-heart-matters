@@ -12,7 +12,7 @@ export const FOUR = [
   { id: 'failure', h: 'Heart failure', lead: 'The heart is still beating, but it can’t pump as well as the body needs.', p: ['Nearly 6.7 million American adults live with it. Fluid backs up, so the first clues are often swollen feet, tight shoes, or needing another pillow to breathe at night.', 'Weigh yourself every morning. Three pounds or more in a day, or five in a week, is a reason to call your doctor, unless your care team gave you a different number.'], coach: 'The daily weigh-in, salt you didn’t know you were eating, and catching a flare early enough to stay home.', src: [ 'American Heart Association', 'https://www.heart.org/-/media/Files/Health-Topics/Heart-Failure/Heart-Failure-Partnering-in-Your-Treatment.pdf'] },
 ];
 export const HOME = [ // close to home: [number, what, source name, link]
-  ['15,000+', 'people in Missouri die of heart disease each year. It’s the state’s leading cause of death.', 'Missouri Department of Health', 'https://health.mo.gov/living/healthcondiseases/chronic/heartdisease/index.php'],
+  ['157,199', 'people in Missouri died of heart disease from 2009 to 2019. It’s the state’s leading cause of death.', 'Missouri Department of Health', 'https://health.mo.gov/sites/health/files/media/pdf/2026/01/Missouri%20Office%20of%20Rural%20Health%27s%20Biennial%20Report%202020-2021.pdf'],
   ['2,403', 'deaths a year in St. Louis County, on average, from 2019 to 2023.', 'St. Louis American', 'https://www.stlamerican.com/your-health-matters/heart-diseases-heavy-toll-in-st-louis/'],
   ['1 in 5', 'deaths in the whole country in 2024 were from heart disease.', 'CDC', HD],
 ];

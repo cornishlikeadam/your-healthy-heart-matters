@@ -14,7 +14,7 @@
 | Cholesterol, familial hypercholesterolemia | https://www.cdc.gov/cholesterol/about/myths.html, https://www.cdc.gov/heart-disease-family-history/about/about-familial-hypercholesterolemia.html |
 | Women and heart disease, 56% | https://www.cdc.gov/heart-disease/about/women-and-heart-disease.html |
 | Coaching: 12 trials, 2,497 people, nurses strongest | https://pubmed.ncbi.nlm.nih.gov/36473304/ |
-| Missouri, 15,000+ | https://health.mo.gov/living/healthcondiseases/chronic/heartdisease/index.php |
+| Missouri, 157,199 from 2009 to 2019 | https://health.mo.gov/sites/health/files/media/pdf/2026/01/Missouri%20Office%20of%20Rural%20Health%27s%20Biennial%20Report%202020-2021.pdf |
 | St. Louis County, 2,403 a year | https://www.stlamerican.com/your-health-matters/heart-diseases-heavy-toll-in-st-louis/ |
 | Her record | See the links on `/veola` and the saved pages in `recovered-heart-site/` |
 

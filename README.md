@@ -4,7 +4,7 @@
 
 **Veola Davis, RN's site.** Three parts of her work in one place, with a small course so she can run it herself.
 
-**🖥️ See it:** https://cornishlikeadam.github.io/your-healthy-heart-matters/ (the public preview)
+**🖥️ See it:** https://cornishlikeadam.github.io/your-healthy-heart-matters/ (the public copy, meant for yourhealthyheartmatters.com)
 
 <a href="https://cornishlikeadam.github.io/your-healthy-heart-matters/"><img src="docs/review/red-1440-home.png" alt="The home page in red, black and white: red poster type on black, Veola's credential, and a red free-call button" width="880"></a>
 
@@ -29,10 +29,11 @@ One address, one quiet design, three different things. The footer says so on eve
 
 ```sh
 npm start          # http://localhost:8030
-npm test           # 32 checks
+npm test           # every check
 ```
 
-- **Her desk:** `/admin`. The password is in `data/ADMIN-PASSWORD.txt`.
+- **Her desk:** `/admin`. The first password is in `data/ADMIN-PASSWORD.txt`. Once she changes it on her desk, it isn’t written down anywhere.
+- **Change the website:** sign in, then press **Change the website** (`/admin/edit`). Words, pictures, colors, fonts, parts, pages and the menu. Changes stay private until **Put it live**. **Undo** and **Go back** bring old versions back.
 - **On a phone:** `Open on my phone.command`, then type the address it shows. Same Wi-Fi only.
 - **Needs:** Node 22.13 or newer. No packages to install.
 
@@ -53,6 +54,8 @@ your-healthy-heart-matters/
 ├── rooms.js             watch rooms (in memory only)
 ├── kb.js  brain.js      the heart library + the free Ask helper
 ├── db.js                messages, members, posts, meetings
+├── edits.js             the website editor: her changes, drafts, versions
+├── faces.js             the fonts she can pick
 ├── public/              the look, the motion, the browser scripts
 ├── docs/
 │   ├── ai101/           the project told the AI 101 way  ← start here
@@ -66,7 +69,7 @@ your-healthy-heart-matters/
 │   ├── static.mjs       builds the GitHub Pages preview
 │   ├── preview.js       stands in for the server in the preview
 │   └── manifest.mjs     keeps docs/ai101/manifest.json honest
-└── data/                🔒 the database + password (never in Git)
+└── data/                🔒 the database + password + her edits and pictures (never in Git)
 ```
 
 ---
@@ -108,10 +111,10 @@ The **structure** comes from your class work; the **content** is this project. Y
 
 ## 🔐 Privacy
 
-- `data/` and `docs/answers/` are git-ignored. The database holds real people's messages. Back it up somewhere private.
+- `data/` and `docs/answers/` are git-ignored. The database holds real people's messages, and `data/` also holds her website changes and pictures. Back it up somewhere private.
 - The desk password is stored **scrambled** (a salted hash), not as the password.
 - Watch rooms keep nothing. They end after 3 hours, 5 minutes after the last person leaves, or when the server restarts.
-- The public preview is built from an **empty** database. That is why no real message can appear there.
+- The public preview is built in a **new, empty** database. Only what she put live is copied in, so no real message can appear there. A picture comes along only if a live page uses it.
 - In committed files, health, money, family and other private matters stay general.
 
 ---
@@ -119,7 +122,7 @@ The **structure** comes from your class work; the **content** is this project. Y
 ## 🧪 Check it
 
 ```sh
-npm test                 # all 32
+npm test                 # every check
 node tools/static.mjs    # build the preview into dist/
 node tools/manifest.mjs  # refresh docs/ai101/manifest.json
 ```
@@ -134,6 +137,10 @@ The preview lives on the `gh-pages` branch. GitHub Pages serves it.
 node tools/static.mjs
 # copy dist/ into a gh-pages worktree, commit, push
 ```
+
+The build brings along what Veola put live on this computer: her edits, pages, pictures, events, news and videos. It never copies messages, people's names, codes, emails or posts. So her Heart to heart questions aren't on the public copy either. Turned-off pages stay out. New edits reach the public copy only after this is run again **and pushed**.
+
+`dist/` changes only when the whole build works. If a build stops partway, the old `dist/` stays as it was. Look for the line that starts with `Built`. To try a build with pretend data, set `SOURCE_DATA` to another data folder. It still replaces `dist/`, so build again before you publish. The address is explained in [`docs/DOMAIN.md`](docs/DOMAIN.md).
 
 ---
 
@@ -159,7 +166,7 @@ KJ asked if the site could be rewritten in Rust and stay the same. The short ans
 
 **Not built:** email alerts for new messages, sending the newsletter (the list exports as CSV), online payment.
 
-**Restore from GitHub:** clone the repo, `npm test`, `npm start`. A fresh checkout makes a new database and a new desk password. Real records stay outside Git.
+**Restore from GitHub:** clone the repo, `npm test`, `npm start`. A fresh checkout makes a new database and a new desk password. Real records, her website changes and her pictures stay outside Git, so put your backup of `data/` back too.
 
 For a host: one persistent Node service behind HTTPS, `npm start`, the host's `PORT`, a writable `DATA_DIR`, and the admin password as a secret.
 
