@@ -50,7 +50,7 @@ if (root) {
   $('[data-pad=load]').onclick = () => { let saved = []; try { saved = valid((localStorage.getItem(key) || '').split(',')); } catch { return say('This browser blocked access to saved videos.'); } if (!saved.length) return say('No videos saved here yet.'); replace(saved); };
   $('[data-pad=share]').onclick = async () => {
     if (!pieces.size) return say('Choose a video first.');
-    const link = new URL('/watch', location.origin); link.searchParams.set('videos', pad.list().join(','));
+    const link = new URL((window.__PREVIEW_ROOT || '') + '/watch/', location.origin); link.searchParams.set('videos', pad.list().join(','));
     try { await navigator.clipboard.writeText(link.href); say('Video link copied. Your notes stay private.'); } catch { const f = $('#padLink'); f.hidden = false; f.value = link.href; f.select(); say('Copy the selected link.'); }
   };
   if (choice.length) {
@@ -62,8 +62,10 @@ if (root) {
     const boxes = [...document.querySelectorAll('#takeaway label')].map(l => [l.firstChild.textContent, l.querySelector('textarea')]), kept = store.get('heart-visit', []);
     boxes.forEach(([, t], i) => { t.value = kept[i] || ''; t.oninput = () => store.set('heart-visit', boxes.map(b => b[1].value)); });
     const sheet = () => ['Your Healthy Heart Matters\nFor my next visit', ...boxes.map(([h, t]) => h + '\n' + (t.value.trim() || '\n______________________________\n')), ...[store.get(NOTES, []).map(n => `${n.title}${n.t ? ', at ' + mins(n.t) : ''}: ${n.text}`)].filter(n => n.length).map(n => 'My video notes\n' + n.join('\n')), 'My videos', ...pad.list().map(id => `${vids[id].title}, from ${vids[id].by}\nhttps://www.youtube.com/watch?v=${id}`)].join('\n\n');
+    if (document.querySelector('#getSheet')) {
     document.querySelector('#getSheet').onclick = () => { const url = URL.createObjectURL(new Blob([sheet()], { type: 'text/plain;charset=utf-8' })); el('a', { href: url, download: 'My-heart-questions.txt' }).click(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
     addEventListener('beforeprint', () => { document.querySelector('#paper').textContent = sheet(); }); document.querySelector('#printSheet').onclick = () => print();
+    }
   }
   /* the tools */
   let ctx; const tick = (hz = 880, len = .05) => { try { ctx ??= new AudioContext(); ctx.resume(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(.35, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + len); o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + len); } catch { /* no sound here */ } };

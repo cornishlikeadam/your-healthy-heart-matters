@@ -110,7 +110,7 @@ if (wt) {
 }
 
 document.addEventListener('click', e => {
-  const c = e.target.closest('[data-copy]'); if (c) navigator.clipboard.writeText(c.dataset.copy).then(() => { c.textContent = 'Copied'; }, () => { c.textContent = 'Select the link above and copy it'; });
+  const c = e.target.closest('[data-copy]'); if (c) (navigator.clipboard ? navigator.clipboard.writeText(c.dataset.copy) : Promise.reject()).then(() => { c.textContent = 'Copied'; }, () => { c.textContent = 'Select the link above and copy it'; });
   const f = e.target.closest('[data-field]'); if (f?.matches('button')) { const v = f.dataset.field; press($$('button[data-field]'), f); $$('tr[data-field]').forEach(r => { r.hidden = v !== 'Everything' && r.dataset.field !== v; }); }
 });
 document.addEventListener('submit', e => { const q = e.target.dataset.sure; if (q && !confirm(q)) e.preventDefault(); });
@@ -122,7 +122,7 @@ if (bp) {
   const read = (s, d) => s > 180 || d > 120 ? ['Severe', 'Wait a minute and take it again. If it’s still this high and you have chest pain, shortness of breath, back pain, numbness, weakness, or trouble seeing or speaking, call 911. If you feel fine, call your doctor now.'] : s >= 140 || d >= 90 ? ['High, stage 2', 'Share this with your doctor soon.'] : s >= 130 || d >= 80 ? ['High, stage 1', 'Keep logging, and bring this to your doctor.'] : s >= 120 ? ['Elevated', 'It’s above normal. Small changes now can help.'] : ['Normal', s < 90 || d < 60 ? 'It’s on the low side. If you feel dizzy or faint, call your doctor.' : 'Keep doing what you’re doing.'];
   const show = () => {
     const last = log.slice(-10), box = $('#chart'); box.replaceChildren(); $('#logacts').hidden = !log.length;
-    $('#booklog').replaceChildren(...(log.length ? log.slice(-3).reverse().map(r => el('li', { textContent: `${r.s}/${r.d}` })) : [el('li', { textContent: 'Nothing yet' })]));
+    $('#booklog')?.replaceChildren(...(log.length ? log.slice(-3).reverse().map(r => el('li', { textContent: `${r.s}/${r.d}` })) : [el('li', { textContent: 'Nothing yet' })]));
     if (!log.length) return;
     if (last.length > 1) { const X = i => 10 + i * 280 / (last.length - 1), Y = n => 150 - (Math.min(200, Math.max(40, n)) - 40) * .85, path = k => last.map((r, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(r[k])}`).join(''); box.innerHTML = `<svg viewBox="0 0 300 160" role="img" aria-label="Your last ${last.length} readings"><path d="${path('s')}" fill="none" stroke="#1f6fd6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="${path('d')}" fill="none" stroke="#e10600" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`; box.append(el('p', { className: 'fine', textContent: 'Blue is the top number, red is the bottom.' })); }
     box.append(el('ol', {}, ...last.slice(-5).reverse().map(r => el('li', {}, el('b', { textContent: `${r.s}/${r.d}` }), new Date(r.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })))));
@@ -130,7 +130,13 @@ if (bp) {
   bp.onsubmit = e => { e.preventDefault(); const s = +$('#sys').value, d = +$('#dia').value; if (s <= d) { $('#bpsaid').textContent = 'The top number should be the bigger one. Check your cuff and try again.'; return; } const [n, t] = read(s, d); $('#bpsaid').replaceChildren(el('b', { textContent: n + '. ' }), t); log.push({ s, d, t: Date.now() }); log = log.slice(-200); store.set(KEY, log); show(); };
   addEventListener('heart-log', () => { log = store.get(KEY, []); show(); $$('[data-keep]').forEach(t => { if (t !== document.activeElement) t.value = store.get('heart-book-' + t.dataset.keep, ''); }); });
   $('#wipe').onclick = () => { if (confirm('Erase every reading on this device?')) { log = []; store.del(KEY); $('#bpsaid').textContent = ''; show(); } };
-  $('#printlog').onclick = () => print_('p-log'); $('#printbook').onclick = () => print_('p-book'); show();
+  $('#printlog').onclick = () => print_('p-log'); show();
+}
+
+/* The Heart Book works on its own, with or without the log above it. */
+if ($('#book')) {
+  if (!bp) { const log = store.get('heart-bp', []); $('#booklog')?.replaceChildren(...(log.length ? log.slice(-3).reverse().map(r => el('li', { textContent: `${r.s}/${r.d}` })) : [el('li', { textContent: 'Nothing yet' })])); }
+  $('#printbook').onclick = () => print_('p-book');
 
   /* The book turns with your hand. Drag a page, let go halfway, or flick it. */
   const leaves = $$('.leaf'), one = matchMedia('(max-width:820px)'), book = $('#book'); let at = 0, way = 0;
@@ -153,7 +159,7 @@ if (bp) {
   const open = () => { way = 0; lay(0); label(); };
   $$('[data-keep]').forEach(t => { const k = 'heart-book-' + t.dataset.keep; t.value = store.get(k, ''); t.oninput = () => store.set(k, t.value); }); open();
 }
-$('#copybio')?.addEventListener('click', e => navigator.clipboard.writeText($('#bio').textContent).then(() => { e.target.textContent = 'Copied'; }, () => { e.target.textContent = 'Select the text above and copy it'; }));
+$('#copybio')?.addEventListener('click', e => (navigator.clipboard ? navigator.clipboard.writeText($('#bio').textContent) : Promise.reject()).then(() => { e.target.textContent = 'Copied'; }, () => { e.target.textContent = 'Select the text above and copy it'; }));
 
 /* Community and events */
 $$('.starters').forEach(s => { s.hidden = false; s.onclick = e => { const b = e.target.closest('[data-start]'); if (!b) return; const t = $('textarea', s.parentNode); t.value = (t.value.trim() ? t.value.trimEnd() + ' ' : '') + b.dataset.start + ' '; t.focus(); }; });
