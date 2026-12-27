@@ -90,6 +90,8 @@ for (const [f, from, to] of [
 writeFileSync(join(OUT, 'preview.js'), readFileSync(join(ROOT, 'tools/preview.js'), 'utf8'));
 writeFileSync(join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\n');
 writeFileSync(join(OUT, '.nojekyll'), '');
+// The custom domain the preview is served from (GoDaddy DNS points here; see docs/DOMAIN.md).
+writeFileSync(join(OUT, 'CNAME'), 'yourhealthyheartmatters.com\n');
 
 server.close();
 rmSync(DATA, { recursive: true, force: true });
