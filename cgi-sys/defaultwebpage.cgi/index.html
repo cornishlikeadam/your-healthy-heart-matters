@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Your Healthy Heart Matters</title><p><a href="../../index.html">Go to the front page</a></p><script>
+const home = new URL('../../', location.href.replace(/\/?(?:index\.html)?(?:[?#].*)?$/, '/')).href;
+let tried; try { tried = sessionStorage.getItem('old-home'); sessionStorage.setItem('old-home', '1'); } catch { tried = 1; }
+tried ? location.replace(home + 'index.html') : fetch(home, { cache: 'reload' }).then(() => location.replace(home), () => location.replace(home + 'index.html'));
+</script></html>
