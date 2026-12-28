@@ -94,6 +94,14 @@ const V = await import('../pages.js');
   writeFileSync(join(OUT, '404.html'), html);
 }
 
+// The old web host sent every visitor from "/" to this address, and browsers remember that. This page clears the memory, then opens the front page.
+mkdirSync(join(OUT, 'cgi-sys/defaultwebpage.cgi'), { recursive: true });
+writeFileSync(join(OUT, 'cgi-sys/defaultwebpage.cgi/index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Your Healthy Heart Matters</title><p><a href="../../index.html">Go to the front page</a></p><script>
+const home = new URL('../../', location.href.replace(/\\/?(?:index\\.html)?(?:[?#].*)?$/, '/')).href;
+let tried; try { tried = sessionStorage.getItem('old-home'); sessionStorage.setItem('old-home', '1'); } catch { tried = 1; }
+tried ? location.replace(home + 'index.html') : fetch(home, { cache: 'reload' }).then(() => location.replace(home), () => location.replace(home + 'index.html'));
+</script></html>`);
+
 // Files: the public folder, plus the free helper's own modules so Ask works without a server.
 cpSync(join(ROOT, 'public'), OUT, { recursive: true });
 for (const f of ['brain.js', 'kb.js', 'content.js']) cpSync(join(ROOT, f), join(OUT, f));
